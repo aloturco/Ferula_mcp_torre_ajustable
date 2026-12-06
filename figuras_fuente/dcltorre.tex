@@ -1,0 +1,65 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns,decorations.pathmorphing,decorations.markings,angles,quotes}
+
+
+
+\usepackage{enumitem}
+
+\usepackage{multirow}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={.}}
+
+
+% ---------- estilo (igual al informe anterior) ----------
+\definecolor{udea}{HTML}{0B7A3E}
+\definecolor{tens}{HTML}{2A6FDB}
+\definecolor{fuer}{HTML}{E4572E}
+\definecolor{seg}{HTML}{8A8A8A}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\contentsname}{Contenido}
+\renewcommand{\refname}{Referencias}
+\newcommand{\pend}[1]{\colorbox{yellow!35}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{Pendiente:} #1}}}
+\newcommand{\uv}[1]{\hat{\mathbf{#1}}}
+\newcommand{\vb}[1]{\mathbf{#1}}
+
+% estilos TikZ comunes
+\tikzset{
+  segm/.style={line width=3pt,seg,line cap=round},
+  art/.style={circle,draw=fuer,fill=white,line width=1pt,inner sep=2.2pt},
+  tenso/.style={-{Stealth[length=3mm]},tens,line width=1.2pt},
+  fuerza/.style={-{Stealth[length=3mm]},fuer,line width=1.2pt},
+  reac/.style={-{Stealth[length=2.6mm]},black,line width=.9pt},
+  cuerda/.style={tens,line width=1pt},
+  cota/.style={{Bar[]Stealth[length=2mm]}-{Stealth[length=2mm]Bar[]},line width=.5pt},
+  proy/.style={dashed,black!60,line width=.5pt},
+}
+
+\begin{document}
+\begin{tikzpicture}[scale=1]
+  \draw[fill=seg!35,line width=.7pt] (-0.3,0) rectangle (0.3,4.0);
+  \draw[decorate,decoration={zigzag,amplitude=1.5pt,segment length=4pt}] (-0.45,0) -- (0.45,0);
+  \coordinate (P) at (0,0.3); \coordinate (B) at (0,3.75);
+  \draw[fill=white] (P) circle (2.5pt);
+  \node[font=\small,anchor=west] at (0.35,0.62) {$P$};
+  \node[art,draw=tens] at (B) {}; \node[font=\small,anchor=south] at (0,4.05) {$B$};
+  \draw[tenso] (B) -- ++(2.6,-0.9) node[right,font=\small] {$-T\,\uv e_1$ (hacia $A$)};
+  \draw[tenso] (B) -- ++(-2.4,-1.15) node[left,font=\small] {$T\,\uv e_2$ (hacia $C$)};
+  \draw[fuerza] (0.55,3.6) -- ++(0.2,-2.0) node[right,font=\small] {$\vb F_B$};
+  \draw[reac] (P) ++(-1.7,0) -- ++(1.45,0) node[pos=0,left,font=\small] {$R_{P,x}$};
+  \draw[reac] (0,-1.3) -- (0,0.15) node[pos=0,below,font=\small] {$R_{P,y}$};
+  \draw[-{Stealth[length=2.5mm]},line width=1pt] ($(P)+(0.75,-0.45)$) arc (-30:40:0.85);
+  \node[font=\small,anchor=west] at (1.05,0.1) {$M_P$};
+  \draw[cota] (-1.0,0.3) -- (-1.0,3.75) node[midway,left,font=\small] {$h$};
+  \draw[proy] (-1.0,3.75) -- (-0.2,3.75);
+\end{tikzpicture}
+\end{document}

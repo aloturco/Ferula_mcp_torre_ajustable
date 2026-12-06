@@ -1,0 +1,899 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm,headheight=28pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns,decorations.pathmorphing,decorations.markings,angles,quotes}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={.}}
+\usepackage{hyperref}
+
+% ---------- estilo (igual al informe anterior) ----------
+\definecolor{udea}{HTML}{0B7A3E}
+\definecolor{tens}{HTML}{2A6FDB}
+\definecolor{fuer}{HTML}{E4572E}
+\definecolor{seg}{HTML}{8A8A8A}
+\hypersetup{colorlinks=true,linkcolor=udea,urlcolor=tens,citecolor=udea}
+\titleformat{\section}{\color{udea}\Large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\color{udea}\large\bfseries}{\thesubsection}{0.6em}{}
+\captionsetup{labelfont={color=udea,bf},font=small}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\contentsname}{Contenido}
+\renewcommand{\refname}{Referencias}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\IfFileExists{figuras/logo_udea.png}{\includegraphics[height=22pt]{logo_udea.png}}{\color{udea}\bfseries\footnotesize UNIVERSIDAD\\ DE ANTIOQUIA}}
+\fancyhead[R]{\color{udea}\small Biomecánica Computacional}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\pend}[1]{\colorbox{yellow!35}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{Pendiente:} #1}}}
+\newcommand{\uv}[1]{\hat{\mathbf{#1}}}
+\newcommand{\vb}[1]{\mathbf{#1}}
+
+% estilos TikZ comunes
+\tikzset{
+  segm/.style={line width=3pt,seg,line cap=round},
+  art/.style={circle,draw=fuer,fill=white,line width=1pt,inner sep=2.2pt},
+  tenso/.style={-{Stealth[length=3mm]},tens,line width=1.2pt},
+  fuerza/.style={-{Stealth[length=3mm]},fuer,line width=1.2pt},
+  reac/.style={-{Stealth[length=2.6mm]},black,line width=.9pt},
+  cuerda/.style={tens,line width=1pt},
+  cota/.style={{Bar[]Stealth[length=2mm]}-{Stealth[length=2mm]Bar[]},line width=.5pt},
+  proy/.style={dashed,black!60,line width=.5pt},
+}
+
+\begin{document}
+% ======================= PORTADA =======================
+\begin{titlepage}
+\centering
+\IfFileExists{figuras/logo_udea.png}{\includegraphics[height=2.4cm]{logo_udea.png}\\[1em]}{}
+{\large Facultad de Ingeniería\\ Programa de Bioingeniería\\ Biomecánica Computacional\par}
+\vspace{3.2cm}
+{\LARGE\bfseries Férula estática progresiva de flexión MCP\\[2pt] con torre ajustable\par}
+\vspace{.6cm}
+{\large Informe final: diseño CAD, análisis biomecánico,\\ simulación FEM y fabricación 3D\par}
+\vspace{3.2cm}
+{\large\bfseries Integrantes\par}
+{\large Alejandro Loturco Acevedo\\ Ruben Dario Caro Lopez\par}
+\vspace{1.4cm}
+{\large\bfseries Profesora\par}
+{\large Juliana Uribe Pérez\par}
+\vfill
+{\large Medellín, diciembre de 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\vspace{1em}
+
+\newpage
+
+% ======================= 1 =======================
+\section{Definición del problema y justificación biomecánica}
+
+\subsection{Función del dispositivo}
+La férula lleva la articulación metacarpofalángica (MCP) de un dedo hacia su flexión pasiva máxima tolerable y la mantiene en esa posición. Lo hace con una cuerda que va desde un anillo colocado en la falange proximal hasta la punta de una torre fijada a la férula; el terapeuta o el paciente aumentan la tensión de forma progresiva a medida que el tejido cede. Es una ortesis de movilización \textbf{estática progresiva}: aplica un esfuerzo bajo y sostenido para que la cápsula articular y los ligamentos se relajen y se elonguen~\cite{glasgow}.
+
+\subsection{Usuario objetivo}
+Adultos con rigidez o contractura en extensión de la MCP de los dedos 2 a 5, por ejemplo después de fracturas de metacarpiano o de falange proximal, inmovilizaciones prolongadas, quemaduras dorsales o adherencias de los tendones extensores. El usuario de referencia de este diseño es el \textbf{dedo anular} de un adulto. Las medidas que dependen del dedo (longitud de la falange proximal, posición del anillo y alineación lateral) se toman del modelo CAD de la mano con ese dedo.
+
+\subsection{Necesidad biomecánica}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{La MCP tiende a rigidizarse en extensión.} La cabeza del metacarpiano es excéntrica y los ligamentos colaterales se originan hacia dorsal: están laxos en extensión y tensos en flexión. Si la articulación se inmoviliza en extensión, los colaterales se acortan y la flexión se pierde~\cite{hsr}.
+  \item \textbf{La tracción estática progresiva funciona.} En un estudio con 116 MCP rígidas, una férula estática progresiva de flexión MCP aumentó el rango pasivo medio de \SI{23.5}{\degree} a \SI{59.0}{\degree}~\cite{wang}.
+  \item \textbf{La fuerza debe ser perpendicular al segmento.} Solo la componente perpendicular a la falange produce momento de flexión; cualquier componente a lo largo de la falange comprime o distrae la articulación~\cite{jcm}.
+  \item \textbf{La fuerza y la presión tienen límites.} Se recomiendan entre 100 y \SI{200}{g} por dedo (0.98 a \SI{1.96}{N}) y una presión sobre la piel de \SI{50}{g/cm^2} o menos para uso de más de \SI{8}{h}~\cite{jcm}. Para \SI{200}{g} se recomienda un área de contacto de \SI{4}{cm^2}~\cite{orfit}.
+\end{itemize}
+
+\subsection{Problema de diseño}
+Una férula impresa en 3D se diseña a partir de un escaneo, sin la mano del paciente presente, y el ángulo de flexión cambia semana a semana (la meta usual es ganar unos \SI{10}{\degree} por semana~\cite{mskey}). Una polea fija solo da tracción perpendicular en un ángulo. Se necesita un mecanismo que permita reajustar la altura y la posición lateral del punto de salida de la cuerda después de imprimir, sin recalentar ni reimprimir la férula.
+
+\subsection{Requerimientos de diseño}
+\begin{table}[H]
+\centering
+\caption{Requerimientos derivados de la necesidad biomecánica.}
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+Requerimiento & Criterio & Fuente \\
+\midrule
+Tensión de la cuerda & $T \le \SI{1.96}{N}$ (\SI{200}{g}) & \cite{jcm} \\
+Presión en la piel & $p \le \SI{50}{g/cm^2} \approx \SI{4.9}{kPa}$ & \cite{jcm,orfit} \\
+Dirección de tracción & $\alpha = \SI{90}{\degree} \pm \SI{10}{\degree}$ respecto a la falange proximal & \cite{jcm} \\
+Alineación lateral & Cuerda en el plano de flexión del dedo & \cite{jcm} \\
+Ajuste después de imprimir & Altura y posición lateral de la torre ajustables & Problema de diseño \\
+Inmovilización & Muñeca fija; MCP, IFP e IFD libres para flexionar & \cite{mskey} \\
+Seguridad estructural & Factor de seguridad $\ge 3$ con la carga de diseño & Criterio propio \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ======================= 2 =======================
+\section{Diseño CAD: componentes, dimensiones y ensamblaje}
+
+\medskip
+El modelo se construyó en Fusion 360 (\texttt{final.f3d}). La concha se generó a partir de una malla de la mano y antebrazo y una superficie de forma libre (T-Splines) engrosada a \SI{3}{mm}. Las dimensiones de la Tabla~\ref{tab:cad} se midieron sobre el archivo exportado \texttt{final.step}.
+
+\begin{table}[H]
+\centering
+\caption{Componentes del modelo y dimensiones medidas en el CAD (mm).}\label{tab:cad}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Componente & Dimensiones principales & Función / justificación \tabularnewline
+\midrule
+Concha (dos valvas, mano izquierda) & Espesor 3; longitud $\approx 147$; ancho $\approx 100$ en la palma y $\approx 75$ en el antebrazo; perforaciones de ventilación & Inmoviliza la muñeca y sirve de referencia fija para el mecanismo \\
+Base deslizante & $40 \times 16 \times 13$; 5 agujeros $\varnothing 4.15$ para el pasador, separados 7.25 entre centros (recorrido total 29); 2 agujeros de fijación $\varnothing 4$ para los tornillos a la concha, separados 16 entre centros & Ajuste lateral discreto de la torre ($\pm 14.5$) \\
+Torres (4) & Sección $11 \times 10$; alturas del pasador al punto de salida del cable $h = 18.1$, 21.5, 31.5 y 61.5 (\texttt{Fuerza\_14}, \texttt{\_20}, \texttt{\_30}, \texttt{\_60}); canal en V de dos agujeros $\varnothing 2.5$ (desvío de $60^\circ$); agujero de pasador $\varnothing 4.15$ & Punto de salida de la cuerda; cada altura da tracción a $90^\circ$ en un rango de flexión (Tabla~\ref{tab:cobertura}) \\
+Pasador & $\varnothing 4 \times 17.6$; cabeza $\varnothing 6.2$ & Bloquea la posición lateral de la torre \\
+Anillo & Lazo de $36 \times 19 \times 9$; agujero de cuerda $\varnothing 2.5$ & Transmite la tensión a la falange proximal del anular \\
+Cuerda & Longitud anillo–torre $\approx 109$ en el modelo & Elemento de tracción \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Cobertura de las torres.} Con la geometría del CAD (Sección~\ref{sec:dcl}), cada torre da tracción perpendicular en el ángulo de la Tabla~\ref{tab:cobertura}. Juntas cubren de $50^\circ$ a $92^\circ$ de flexión MCP con $\pm 10^\circ$.
+
+\begin{table}[H]
+\centering
+\caption{Ángulo de flexión en que cada torre da $\alpha = 90^\circ$ y rango con $\alpha = 90^\circ \pm 10^\circ$ (agujero 1).}\label{tab:cobertura}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+Torre & $h$ (mm) & $\alpha = 90^\circ$ a $\theta =$ & Cobertura \\
+\midrule
+\texttt{Fuerza\_14} (T1) & 18.1 & $82.5^\circ$ & $72.5$--$92^\circ$ \\
+\texttt{Fuerza\_20} (T2) & 21.5 & $80.5^\circ$ & $70.5$--$90^\circ$ \\
+\texttt{Fuerza\_30} (T3) & 31.5 & $75^\circ$ & $65$--$84.5^\circ$ \\
+\texttt{Fuerza\_60} (T4) & 61.5 & $60.5^\circ$ & $50.5$--$70^\circ$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Observaciones de la revisión del CAD:}
+\begin{enumerate}[leftmargin=1.4em]
+  \item Con el pasador en el agujero 1, el canal de la torre queda alineado con el anillo del anular (desfase de \SI{0.4}{mm}); los agujeros 2 a 5 alejan la torre hasta \SI{29}{mm} del plano del dedo.
+  \item T1 y T2 tienen alturas parecidas y coberturas casi iguales; una T2 de unos \SI{25}{mm} repartiría mejor el rango.
+  \item Sobre el vértice del canal quedan \SI{2.7}{mm} de material; se recomienda subirlo a \SI{5}{mm} y redondear el vértice con un canal curvo (Figura~\ref{fig:canal}) para que el cable no se doble sobre una arista.
+  \item La posición de la MCP no está modelada; se estimó a partir del anillo y del borde de la concha.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.85\linewidth]{corte_canal_fig.pdf}
+\caption{Mejora propuesta: canal curvo en la punta de la torre (corte A--A).}\label{fig:canal}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.62\linewidth]{cad_ensamble.png}
+\caption{Modelo CAD en Fusion 360: valva volar con la base deslizante, la torre y el pasador montados; a los lados, las presillas para las correas.}\label{fig:cad}
+\end{figure}
+
+% ======================= 3 =======================
+\section{Movimientos, grados de libertad y mecanismo}\label{sec:gdl}
+
+\subsection{Movimientos permitidos y restringidos}
+\begin{table}[H]
+\centering
+\caption{Movimientos de las articulaciones y del mecanismo.}\label{tab:gdl}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{3.3cm} >{\raggedright}p{3.6cm} >{\raggedright\arraybackslash}X c@{}}
+\toprule
+Articulación o par & Movimiento & Estado & GDL \\
+\midrule
+Muñeca & Flexo-extensión y desviación radial/cubital & Restringidos por la concha & 0 \\
+Antebrazo & Pronosupinación & Libre (la férula no cruza el codo) & -- \\
+MCP del dedo tratado & Flexión & Libre hacia flexión; la cuerda impide volver a extensión & 1 \\
+MCP del dedo tratado & Abducción/aducción & Libre, pero no se carga si la cuerda está alineada & 0 \\
+IFP e IFD & Flexo-extensión & Libres (el anillo está en la falange proximal) & -- \\
+Torre en la base & Traslación lateral & 5 posiciones discretas con pasador & 1 discreto \\
+Torre (altura) & Cambio de torre & Alturas discretas intercambiables & 1 discreto \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Modelo cinemático y movilidad}
+Para el análisis se usa un modelo plano en el plano de flexión del dedo (Figura~\ref{fig:cinem}). La concha y el antebrazo forman el eslabón fijo (0); la falange proximal es el eslabón 1, unido al fijo por la MCP (par de revolución). La movilidad se calcula con el criterio de Grübler--Kutzbach:
+\begin{equation}
+M = 3(n-1) - 2j_1 - j_2
+\end{equation}
+donde $n$ es el número de eslabones (incluido el fijo), $j_1$ los pares de un grado de libertad y $j_2$ los de dos.
+
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{Sin cuerda} ($n=2$, $j_1=1$): $M = 3(1) - 2(1) = 1$. El dedo gira libremente alrededor de la MCP.
+\item \textbf{Con cuerda inextensible tensa}: la cuerda actúa como un eslabón binario (2) articulado en $A$ (anillo) y $B$ (torre), así que $n=3$ y $j_1=3$: $M = 3(2) - 2(3) = 0$. El sistema es una estructura: el dedo queda fijo en el ángulo $\theta$ y se puede analizar con equilibrio estático. Este es el principio de la férula estática progresiva.
+\item \textbf{Con elástico} (Sección~\ref{sec:hooke}): el elástico no restringe la posición, solo aplica una fuerza $T = k\,\Delta x$. Entonces $M=1$ y la férula se comporta como dinámica.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1]
+  % suelo (concha + antebrazo)
+  \fill[pattern=north east lines,pattern color=black!40] (-4.5,-0.55) rectangle (0.3,-0.25);
+  \draw[line width=.8pt] (-4.5,-0.25) -- (0.3,-0.25);
+  \node[font=\small,anchor=north] at (-1.2,-0.6) {0: concha + antebrazo (fijo)};
+  % falange
+  \coordinate (O) at (0,0);
+  \coordinate (A) at ({2.6*cos(50)},{2.6*sin(50)});
+  \coordinate (Tip) at ({3.6*cos(50)},{3.6*sin(50)});
+  \draw[segm] (O) -- (Tip);
+  \node[art] at (O) {};
+  \node[font=\small,anchor=north west] at (0.05,-0.05) {MCP (R)};
+  \node[font=\small,anchor=west] at ($(Tip)+(0.1,0)$) {1: falange proximal};
+  % torre y base
+  \draw[fill=black!10] (-4.15,-0.25) rectangle (-3.25,0.15);
+  \draw[fill=seg!35,line width=.6pt] (-3.9,0.15) rectangle (-3.5,2.6);
+  \coordinate (B) at (-3.7,2.6);
+  \node[font=\small,anchor=east,align=right] at (-4.0,1.6) {torre\\(altura discreta)};
+  \node[font=\small,anchor=east,align=right] at (-4.6,-0.1) {base deslizante\\(lateral discreta)};
+  % cuerda
+  \draw[cuerda] (A) -- (B);
+  \node[art,draw=tens] at (A) {}; \node[art,draw=tens] at (B) {};
+  \node[font=\small,anchor=south west] at (A) {$A$};
+  \node[font=\small,anchor=south] at ($(B)+(0,0.08)$) {$B$};
+  \node[font=\small,tens,anchor=south] at (-1.2,3.05) {2: cuerda (eslabón binario)};
+  % angulo theta
+  \draw[proy] (O) -- (3.2,0);
+  \coordinate (X) at (3.2,0);
+  \pic[draw,angle radius=1.0cm,"$\theta$",angle eccentricity=1.3] {angle=X--O--A};
+\end{tikzpicture}
+\caption{Modelo cinemático plano. Círculos naranjas: pares de revolución de la MCP; círculos azules: extremos de la cuerda. Con la cuerda tensa, $M=0$.}\label{fig:cinem}
+\end{figure}
+
+\subsection{Mecanismo de ajuste}
+El mecanismo tiene dos ajustes discretos que se bloquean durante el uso (Figura~\ref{fig:ajuste}):
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{Altura (eje volar):} se elige la torre cuya punta $B$ da tracción perpendicular para el ángulo de flexión actual (Ecuación~\ref{eq:Hreq}). A medida que el dedo gana flexión, se cambia por una torre más corta.
+\item \textbf{Posición lateral (eje radio-cubital):} la torre se desliza en el canal de la base y se bloquea con el pasador en uno de los 5 agujeros (paso de \SI{7.25}{mm}), para dejar la cuerda en el plano de flexión del dedo ($z_B = z_A$).
+\end{enumerate}
+Secuencia de uso: (1) el terapeuta mide $\theta$; (2) elige la torre; (3) la alinea lateralmente; (4) tensa la cuerda hasta $T \le \SI{1.96}{N}$; (5) repite el ajuste cuando el dedo gana flexión.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1]
+  % vista frontal: base con 5 agujeros
+  \draw[fill=black!8,line width=.7pt] (-2.6,0) rectangle (2.6,0.9);
+  \foreach \i in {-2,...,2} \draw[fill=white] (\i*0.96,0.45) circle (0.17);
+  \draw[fill=seg!35,line width=.7pt] (0.96-0.42,0.1) rectangle (0.96+0.42,2.6);
+  \draw[fill=fuer!70] (0.96,0.45) circle (0.17);
+  \node[art,draw=tens] at (0.96,2.35) {};
+  \node[font=\small,anchor=west] at (1.5,2.35) {$B$ (salida de la cuerda)};
+  \draw[cota] (-1.92,-0.35) -- (-0.96,-0.35) node[midway,below,font=\small] {7.25 mm};
+  \draw[<->,line width=.8pt,tens] (-2.4,1.35) -- (-0.2,1.35) node[midway,above,font=\small] {ajuste lateral $z_B$};
+  \node[font=\small,anchor=north] at (0,-0.85) {base deslizante (vista frontal)};
+  \draw[fill=white,line width=.7pt] (-4.2,-0.3) -- (4.2,-0.3);
+  \node[font=\small,anchor=west] at (2.7,0.45) {pasador};
+  % juego de torres
+  \begin{scope}[xshift=6.2cm]
+    \foreach \h/\n [count=\k] in {0.7/1,1.2/2,1.7/3,2.2/4} {
+      \draw[fill=seg!35,line width=.6pt] (\k*0.75-0.28,0) rectangle (\k*0.75+0.28,\h);
+      \node[font=\footnotesize] at (\k*0.75,-0.25) {\n};}
+    \draw[<->,line width=.8pt,tens] (3.65,0) -- (3.65,2.2) node[midway,right,font=\small] {$h$};
+    \node[font=\small,anchor=north,align=center] at (1.9,-0.6) {torres intercambiables};
+  \end{scope}
+\end{tikzpicture}
+\caption{Ajustes del mecanismo: posición lateral discreta con pasador (izquierda) y altura discreta por cambio de torre (derecha).}\label{fig:ajuste}
+\end{figure}
+
+% ======================= 4 =======================
+\section{Diagramas de cuerpo libre y cálculo mecánico}\label{sec:dcl}
+
+\subsection{Supuestos}
+\begin{enumerate}[leftmargin=1.4em]
+\item Equilibrio estático ($\sum \vec F = 0$, $\sum \vec M = 0$); el sistema está bloqueado (Sección~\ref{sec:gdl}).
+\item Se desprecia el peso del dedo y de las piezas frente a la tensión de la cuerda.
+\item La MCP es un par de revolución ideal con centro fijo $O$.
+\item La cuerda no tiene masa y no hay fricción en la punta de la torre, así que la tensión $T$ es la misma en todos sus tramos.
+\item La tensión la da la elasticidad de la cuerda o de un elástico, según la ley de Hooke (Sección~\ref{sec:hooke}).
+\item La resistencia del tejido capsular se representa con un momento pasivo $M_{tej}$ en la MCP.
+\end{enumerate}
+
+\subsection{Sistema de referencia y puntos}
+Origen $O$ en el centro de la MCP. El eje $x$ va a lo largo del antebrazo hacia distal, el eje $y$ hacia volar (palma) y el eje $z$ hacia lateral (radial). El ángulo de flexión $\theta$ se mide entre la prolongación del eje del antebrazo y el eje de la falange proximal; con el dedo extendido, $\theta = 0$ (Figura~\ref{fig:geom}).
+
+Vectores unitarios de la falange:
+\begin{equation}
+\uv u = (\cos\theta,\ \sin\theta,\ 0), \qquad
+\uv n = (-\sin\theta,\ \cos\theta,\ 0), \qquad
+\uv z = (0,\ 0,\ 1)
+\end{equation}
+donde $\uv u$ sigue el eje de la falange hacia distal y $\uv n$ es su normal hacia volar.
+
+\begin{table}[H]
+\centering
+\caption{Puntos del modelo.}\label{tab:puntos}
+\begin{tabularx}{\linewidth}{@{}c X l@{}}
+\toprule
+Punto & Descripción & Coordenadas \\
+\midrule
+$O$ & Centro de la MCP & $(0,0,0)$ \\
+$A$ & Agujero del anillo donde se amarra la cuerda & $\vb A = s\,\uv u + r\,\uv n + z_A\,\uv z$ \\
+$B$ & Punta de la torre (salida de la cuerda) & $\vb B = (-d,\ H,\ z_B)$ \\
+$C$ & Anclaje final de la cuerda, si pasa por la torre & $\vb C = (x_C,\ y_C,\ z_C)$ \\
+$P$ & Eje del pasador (raíz de la torre) & $\vb P = (-d,\ H-h,\ z_B)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Parámetros geométricos. Los valores se miden en el CAD con \textit{Inspect $\to$ Measure}, tomando $O$ como referencia.}\label{tab:param}
+\begin{tabularx}{\linewidth}{@{}c X l@{}}
+\toprule
+Símbolo & Significado & Valor \\
+\midrule
+$L_{pp}$ & Longitud de la falange proximal del dedo elegido & no modelada \\
+$s$ & Distancia de $O$ al centro del anillo, a lo largo de la falange ($s \approx 0.5$--$0.6\,L_{pp}$) & $\approx 32$ mm (estimado) \\
+$r$ & Distancia del eje de la falange al agujero del anillo & $\approx 10$ mm \\
+$d$ & Distancia de $O$ a la torre, a lo largo del antebrazo & $\approx 85$ mm (estimado) \\
+$H$ & Altura de $B$ sobre el eje de la MCP ($H = y_P + h$, con $y_P \approx 26$ mm) & $y_P + h$ \\
+$h$ & Altura libre de la torre (de $P$ a $B$) & 18.1 / 21.5 / 31.5 / 61.5 mm \\
+$z_A - z_B$ & Desalineación lateral anillo--torre & 0.4 mm (agujero 1) a 29 mm (agujero 5) \\
+$b \times t$ & Sección de la torre (lateral $\times$ proximal--distal) & $11 \times 10$ mm \\
+$d_p$ & Diámetro del pasador & 4 mm \\
+$\ell_t$ & Separación entre los tornillos de la base & 16 mm \\
+$\theta$ & Ángulo de flexión de la MCP & de diseño: Tabla~\ref{tab:cobertura} \\
+$k$ & Rigidez del elástico & por ensayo \\
+$L_0$ & Longitud libre del elástico & por medir \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \def\th{50} \def\s{3.0} \def\rr{0.45} \def\d{5.2} \def\H{3.4}
+  \coordinate (O) at (0,0);
+  % antebrazo / palma
+  \draw[rounded corners=4pt,fill=udea!8,draw=udea!60] (-7,-0.9) rectangle (-0.35,0.6);
+  \node[font=\small,udea!70!black] at (-6.1,-0.45) {férula};
+  % ejes
+  \draw[-{Stealth},line width=.6pt] (O) -- (4.2,0) node[right,font=\small] {$x$ (distal)};
+  \draw[-{Stealth},line width=.6pt] (O) -- (0,4.4) node[above,font=\small] {$y$ (volar)};
+  % falange
+  \coordinate (E) at ({4.0*cos(\th)},{4.0*sin(\th)});
+  \draw[segm] (O) -- (E);
+  \node[art] at (O) {}; \node[font=\small,anchor=north east] at (-0.05,-0.05) {$O$ (MCP)};
+  % anillo y A
+  \coordinate (Sc) at ({\s*cos(\th)},{\s*sin(\th)});
+  \coordinate (A) at ($(Sc)+({-\rr*sin(\th)},{\rr*cos(\th)})$);
+  \draw[line width=.8pt,rotate around={\th:(Sc)}] (Sc) ellipse (0.16 and 0.5);
+  \node[art,draw=tens] at (A) {};
+  \node[font=\small,anchor=north east] at ($(A)+(-0.05,-0.05)$) {$A$};
+  % torre
+  \draw[fill=black!10] (-\d-0.5,0.6) rectangle (-\d+0.5,1.0);
+  \draw[fill=seg!35] (-\d-0.22,1.0) rectangle (-\d+0.22,\H);
+  \coordinate (B) at (-\d,\H); \coordinate (P) at (-\d,1.25);
+  \node[art,draw=tens] at (B) {}; \node[font=\small,anchor=south] at ($(B)+(0,0.1)$) {$B$};
+  \fill (P) circle (1.5pt); \node[font=\small,anchor=east] at ($(P)+(-0.25,0)$) {$P$};
+  % C
+  \coordinate (C) at (-7.6,1.6);
+  \node[art,draw=tens] at (C) {}; \node[font=\small,anchor=south] at ($(C)+(0,0.1)$) {$C$};
+  % cuerda
+  \draw[cuerda] (A) -- (B) node[midway,above,sloped,font=\small] {$L_1$};
+  \draw[cuerda,dashed] (B) -- (C) node[midway,above,sloped,font=\small] {$L_2$};
+  % unit vectors
+  \draw[-{Stealth},line width=1pt] (Sc) -- ++({0.9*cos(\th)},{0.9*sin(\th)}) node[right,font=\small] {$\uv u$};
+  \draw[-{Stealth},line width=1pt] (Sc) -- ++({-0.9*sin(\th)},{0.9*cos(\th)}) node[above left,font=\small] {$\uv n$};
+  % theta
+  \coordinate (X) at (2,0);
+  \pic[draw,angle radius=1.1cm,"$\theta$",angle eccentricity=1.25] {angle=X--O--E};
+  % alpha: angle between AB and u at A
+  \coordinate (Ufar) at ($(A)+({1.2*cos(\th)},{1.2*sin(\th)})$);
+  \draw[proy] (A) -- (Ufar);
+  \pic[draw=tens,angle radius=0.55cm,"$\alpha$",angle eccentricity=1.5,tens] {angle=Ufar--A--B};
+  % cotas d, H, s
+  \draw[cota] (-\d,-1.25) -- (0,-1.25) node[midway,below,font=\small] {$d$};
+  \draw[proy] (-\d,-1.25) -- (-\d,0.6); \draw[proy] (0,-1.25) -- (0,-0.15);
+  \draw[cota] (-\d+0.8,0) -- (-\d+0.8,\H) node[midway,right,font=\small] {$H$};
+  \draw[proy] (-\d+0.8,0) -- (-0.15,0); \draw[proy] (-\d+0.8,\H) -- (-\d+0.25,\H);
+  \draw[cota] ($(O)+({0.75*sin(\th)},{-0.75*cos(\th)})$) -- ($(Sc)+({0.75*sin(\th)},{-0.75*cos(\th)})$) node[midway,below right,font=\small] {$s$};
+\end{tikzpicture}
+\caption{Geometría del modelo en el plano de flexión. La cuerda (azul) va del anillo ($A$) a la punta de la torre ($B$) y, si pasa por ella, hasta el anclaje ($C$). $\alpha$ es el ángulo entre la cuerda y la falange.}\label{fig:geom}
+\end{figure}
+
+\subsection{Longitud de la cuerda y direcciones}
+\begin{equation}
+L_1 = \lVert \vb B - \vb A \rVert, \qquad
+L_2 = \lVert \vb C - \vb B \rVert, \qquad
+L_{total} = L_1 + L_2
+\end{equation}
+Si la cuerda se amarra en la torre, $L_2 = 0$. Las direcciones de los tramos son:
+\begin{equation}
+\uv e_1 = \frac{\vb B - \vb A}{L_1}, \qquad \uv e_2 = \frac{\vb C - \vb B}{L_2}
+\end{equation}
+$\uv e_1$ es la dirección de la fuerza que la cuerda ejerce sobre el dedo.
+
+\subsection{Tensión: ley de Hooke}\label{sec:hooke}
+El alargamiento es la diferencia entre la longitud instalada y la longitud libre del elástico:
+\begin{equation}
+\Delta x = L_{total} - L_0, \qquad
+T = \begin{cases} k\,\Delta x & \Delta x > 0 \\ 0 & \Delta x \le 0 \end{cases}
+\end{equation}
+Para no superar el límite clínico se elige la longitud libre:
+\begin{equation}
+\boxed{L_0 = L_{total} - \frac{T_{máx}}{k}}, \qquad T_{máx} = \SI{1.96}{N}
+\end{equation}
+La rigidez $k$ se obtiene experimentalmente colgando pesos conocidos y midiendo el alargamiento (pendiente de la recta $F$ vs.\ $\Delta x$).
+
+\subsection{Ángulo de tracción y componentes sobre la falange}
+\begin{equation}
+\cos\alpha = \uv e_1 \cdot \uv u
+\end{equation}
+\begin{equation}
+F_{flex} = T\,(\uv e_1\cdot\uv n), \qquad
+F_{ax} = T\,(\uv e_1\cdot\uv u), \qquad
+F_{lat} = T\,(\uv e_1\cdot\uv z)
+\end{equation}
+$F_{flex}$ es la componente útil. Si $F_{ax}<0$ la cuerda comprime la MCP y si $F_{ax}>0$ la distrae; $F_{lat}$ produce abducción o aducción. Se cumple $F_{flex}^2 + F_{ax}^2 + F_{lat}^2 = T^2$.
+
+\subsection{DCL de la falange proximal}
+Se aísla la falange proximal cortando en la MCP (Figura~\ref{fig:dclfal}). Actúan la tensión $T\,\uv e_1$ en $A$, la reacción articular $\vb R$ en $O$ y el momento pasivo del tejido $M_{tej}$, que resiste la flexión.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1]
+  \def\th{50} \def\s{3.0} \def\rr{0.45}
+  \coordinate (O) at (0,0);
+  \coordinate (E) at ({4.2*cos(\th)},{4.2*sin(\th)});
+  \draw[segm] (O) -- (E);
+  \node[art] at (O) {};
+  \node[font=\small,anchor=north east] at (-0.1,-0.1) {MCP};
+  \coordinate (Sc) at ({\s*cos(\th)},{\s*sin(\th)});
+  \coordinate (A) at ($(Sc)+({-\rr*sin(\th)},{\rr*cos(\th)})$);
+  \node[art,draw=tens] at (A) {}; \node[font=\small,anchor=north east] at (A) {$A$};
+  % tension direction toward B (upper-left)
+  \coordinate (Bdir) at (-0.93,0.37);
+  \draw[tenso] (A) -- ($(A)+2.3*(Bdir)$) node[above,font=\small] {$T\,\uv e_1$};
+  % components
+  \draw[proy,-{Stealth}] (A) -- ($(A)+({-2.3*0.666*sin(\th)},{2.3*0.666*cos(\th)})$) node[above,font=\small,black!70] {$F_{flex}$};
+  \draw[proy,-{Stealth}] (A) -- ($(A)+({-2.3*0.746*cos(\th)},{-2.3*0.746*sin(\th)})$) node[left,font=\small,black!70] {$F_{ax}$};
+  % reactions
+  \draw[reac] (-1.6,0) -- (-0.15,0) node[pos=0,left,font=\small] {$R_x$};
+  \draw[reac] (0,-1.5) -- (0,-0.15) node[pos=0,below,font=\small] {$R_y$};
+  % moment
+  \draw[-{Stealth[length=2.5mm]},fuer,line width=1pt] ({0.8*cos(175)},{0.8*sin(175)}) arc (175:110:0.8);
+  \node[font=\small,fuer,anchor=south east] at (-0.55,0.6) {$M_{tej}$};
+  % axis prolongation and alpha
+  \coordinate (Uf) at ($(A)+({1.1*cos(\th)},{1.1*sin(\th)})$);
+  \draw[proy] (A) -- (Uf);
+  \coordinate (Bp) at ($(A)+(Bdir)$);
+  \pic[draw=tens,angle radius=0.5cm,"$\alpha$",angle eccentricity=1.55,tens] {angle=Uf--A--Bp};
+  \draw[cota] ($(O)+({0.7*sin(\th)},{-0.7*cos(\th)})$) -- ($(Sc)+({0.7*sin(\th)},{-0.7*cos(\th)})$) node[midway,below right,font=\small] {$s$};
+\end{tikzpicture}
+\caption{DCL de la falange proximal, cortada en la MCP. Las líneas punteadas son las componentes de la tensión perpendicular ($F_{flex}$) y paralela ($F_{ax}$) a la falange.}\label{fig:dclfal}
+\end{figure}
+
+\begin{equation}
+\sum \vec F = 0 \ \Rightarrow\ \vb R = -T\,\uv e_1
+\end{equation}
+\begin{equation}
+\sum M_O = 0 \ \Rightarrow\
+\boxed{M_{tej} = \big[(\vb A - O)\times T\,\uv e_1\big]_z = T\,\big[s\,(\uv e_1\cdot\uv n) - r\,(\uv e_1\cdot\uv u)\big]}
+\end{equation}
+\begin{equation}
+M_{abd} = -\,T\,s\,(\uv e_1\cdot\uv z)
+\end{equation}
+Con tracción perpendicular ideal ($\uv e_1\cdot\uv u = 0$ y $\uv e_1\cdot\uv z = 0$), el momento se reduce a $M = T\,s$.
+
+\noindent Presión bajo el anillo:
+\begin{equation}
+p = \frac{|F_{flex}|}{A_{c}}, \qquad A_c = \text{ancho del anillo} \times \text{arco de contacto}, \qquad p \le \SI{4.9}{kPa}
+\end{equation}
+
+\subsection{Condiciones de diseño para ubicar la torre}
+\noindent\textbf{Tracción perpendicular} ($\uv e_1\cdot\uv u = 0$). Como $\vb A\cdot\uv u = s$, la condición es $\vb B\cdot\uv u = s$:
+\begin{equation}
+-d\cos\theta + H\sin\theta = s \ \Rightarrow\
+\boxed{H_{req}(\theta) = \frac{s + d\cos\theta}{\sin\theta}}, \qquad h = H_{req} - (\text{piel} + \text{concha} + \text{base})
+\label{eq:Hreq}
+\end{equation}
+\noindent\textbf{Alineación lateral} ($F_{lat}=0$): $z_B = z_A$. Si no se cumple, el ángulo de desviación es
+\begin{equation}
+\beta = \arctan\frac{|z_A - z_B|}{\sqrt{(B_x-A_x)^2 + (B_y-A_y)^2}}
+\end{equation}
+
+\subsection{Variación de la tensión con la flexión}
+Al flexionar el dedo, el anillo se acerca a la torre y el elástico se acorta. Derivando $L_1$ respecto a $\theta$:
+\begin{equation}
+\frac{dL_1}{d\theta} = -\big[s\,(\uv e_1\cdot\uv n) - r\,(\uv e_1\cdot\uv u)\big] = -\frac{M_{tej}}{T}
+\end{equation}
+\begin{equation}
+\Delta T \approx k\,\frac{dL_1}{d\theta}\,\Delta\theta \qquad (\Delta\theta \text{ en radianes})
+\end{equation}
+Con tracción perpendicular, $\Delta T \approx -k\,s\,\Delta\theta$: la tensión cae al ganar flexión y hay que reajustar la cuerda o cambiar de torre. La relación $T\,dL_1 = -M\,d\theta$ es la conservación del trabajo, igual que en el análisis del tendón del informe anterior.
+
+\subsection{DCL de la torre}
+Se aísla la torre cortando en el pasador $P$ (Figura~\ref{fig:dcltorre}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1]
+  \draw[fill=seg!35,line width=.7pt] (-0.3,0) rectangle (0.3,4.0);
+  \draw[decorate,decoration={zigzag,amplitude=1.5pt,segment length=4pt}] (-0.45,0) -- (0.45,0);
+  \coordinate (P) at (0,0.3); \coordinate (B) at (0,3.75);
+  \draw[fill=white] (P) circle (2.5pt);
+  \node[font=\small,anchor=west] at (0.35,0.62) {$P$};
+  \node[art,draw=tens] at (B) {}; \node[font=\small,anchor=south] at (0,4.05) {$B$};
+  \draw[tenso] (B) -- ++(2.6,-0.9) node[right,font=\small] {$-T\,\uv e_1$ (hacia $A$)};
+  \draw[tenso] (B) -- ++(-2.4,-1.15) node[left,font=\small] {$T\,\uv e_2$ (hacia $C$)};
+  \draw[fuerza] (0.55,3.6) -- ++(0.2,-2.0) node[right,font=\small] {$\vb F_B$};
+  \draw[reac] (P) ++(-1.7,0) -- ++(1.45,0) node[pos=0,left,font=\small] {$R_{P,x}$};
+  \draw[reac] (0,-1.3) -- (0,0.15) node[pos=0,below,font=\small] {$R_{P,y}$};
+  \draw[-{Stealth[length=2.5mm]},line width=1pt] ($(P)+(0.75,-0.45)$) arc (-30:40:0.85);
+  \node[font=\small,anchor=west] at (1.05,0.1) {$M_P$};
+  \draw[cota] (-1.0,0.3) -- (-1.0,3.75) node[midway,left,font=\small] {$h$};
+  \draw[proy] (-1.0,3.75) -- (-0.2,3.75);
+\end{tikzpicture}
+\caption{DCL de la torre, cortada en el pasador $P$. Si la cuerda está amarrada en la torre, solo actúa el tramo hacia $A$.}\label{fig:dcltorre}
+\end{figure}
+
+\noindent Fuerza en la punta:
+\begin{equation}
+\vb F_B = \begin{cases}
+-T\,\uv e_1 & \text{cuerda amarrada en la torre} \\[3pt]
+T\,(\uv e_2 - \uv e_1) & \text{cuerda que pasa por la torre}, \quad \lVert \vb F_B\rVert = 2T\cos(\varphi/2)
+\end{cases}
+\end{equation}
+donde $\varphi$ es el ángulo entre los dos tramos. Reacciones en el pasador:
+\begin{equation}
+\vb R_P = -\vb F_B, \qquad \vb M_P = (\vb B - \vb P)\times \vb F_B
+\end{equation}
+Esfuerzo y deflexión de la torre (sección $b\times t$, momento de inercia $I = b\,t^3/12$, $N$ = componente de $\vb F_B$ a lo largo de la torre, $F_\perp$ = componente transversal):
+\begin{equation}
+\sigma = \frac{6\,M_P}{b\,t^2} + \frac{N}{b\,t}, \qquad
+\delta = \frac{F_\perp\,h^3}{3\,E\,I}
+\end{equation}
+Pasador en cortante doble (diámetro $d_p$) y tornillos de la base (separación $\ell_t$, $n_t$ tornillos):
+\begin{equation}
+\tau = \frac{\lVert\vb F_B\rVert}{2\,(\pi d_p^2/4)}, \qquad
+F_{torn} \approx \frac{M_{base}}{\ell_t} + \frac{\lVert\vb F_B\rVert}{n_t}
+\end{equation}
+
+\subsection{DCL del anillo}
+Sobre el anillo actúa la tensión $T\,\uv e_1$ en el agujero $A$, hacia la torre. La equilibra la presión del dedo sobre la cara interna del anillo, de igual magnitud y sentido contrario. Estas son las condiciones de carga y de apoyo para la simulación del anillo.
+
+\subsection{Resumen de ecuaciones}
+\begin{table}[H]
+\centering
+\caption{Ecuaciones del modelo.}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Magnitud & Ecuación \\
+\midrule
+Tensión & $T = k\,(L_1 + L_2 - L_0)$ \\
+Ángulo de tracción & $\cos\alpha = \uv e_1\cdot\uv u$ \\
+Componentes & $F_{flex} = T(\uv e_1\cdot\uv n)$, \ $F_{ax} = T(\uv e_1\cdot\uv u)$, \ $F_{lat} = T(\uv e_1\cdot\uv z)$ \\
+Momento en la MCP & $M = T\,[s(\uv e_1\cdot\uv n) - r(\uv e_1\cdot\uv u)]$ \\
+Reacción en la MCP & $\vb R = -T\,\uv e_1$ \\
+Altura de torre & $H_{req} = (s + d\cos\theta)/\sin\theta$ \\
+Cambio de tensión & $\Delta T \approx -k\,[s(\uv e_1\cdot\uv n) - r(\uv e_1\cdot\uv u)]\,\Delta\theta$ \\
+Carga en la torre & $\vb F_B = -T\uv e_1$ \ o \ $T(\uv e_2 - \uv e_1)$ \\
+Esfuerzo en la torre & $\sigma = 6M_P/(b t^2) + N/(b t)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent Si se usa un elástico en lugar de la cuerda inelástica, $k$ se obtiene de un ensayo de carga--elongación del elástico.
+
+% ======================= 5-7 =======================
+\section{Simulación FEM}\label{sec:fem}
+Se simuló el mecanismo de ajuste (torre, pasador y base) montado sobre la valva volar en Fusion 360 (\textit{Tensión estática}). La torre más alta desplazada \SI{29}{mm} del plano del dedo es la única configuración que no cumple el factor de seguridad de 3 en uso correcto ($FS = 1.64$).
+
+\subsection{Modelo}
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{Cuerpos:} valva volar \texttt{Ferula (1)}, base (\texttt{Soporte}), pasador (\texttt{Screw}) y una torre por modelo. Se excluyeron la valva dorsal, el anillo y la malla del escaneo (\textit{Simplificar}).
+\item \textbf{Material:} PETG isótropo y lineal en todos los cuerpos: $E = \SI{1.94}{GPa}$, $\nu = 0.38$, $G = \SI{703}{MPa}$, $\rho = \SI{1.27}{g/cm^3}$, $\sigma_y = \SI{46.2}{MPa}$ (impreso en XY). El factor de seguridad se calcula con el límite elástico.
+\item \textbf{Contactos:} automáticos, tipo \textit{Fijado} (unión perfecta). La holgura de \SI{0.2}{mm} entre torre y canal impide el contacto directo, así que la torre transmite la carga a la base solo a través del pasador. Es una hipótesis conservadora.
+\item \textbf{Restricción:} \textit{Fijo} en la cara interna de la valva (apoyo en el antebrazo sujeto con correas).
+\item \textbf{Malla:} tetraédrica parabólica con elementos curvos, tamaño inicial \SI{3}{mm} y control local de \SI{1}{mm} en torre, pasador y base.
+\item \textbf{Refinado adaptable:} 5 refinados como máximo, 10 \% de elementos por paso y convergencia sobre la tensión de von Mises. Cada estudio se corrió con tolerancia de 10 \% y de 20 \% (estudios \texttt{-10} y \texttt{-20}), como en el trabajo previo del pie ESAR.
+\end{itemize}
+
+\subsection{Casos de carga}
+La fuerza se aplica en la punta de la torre (cara de salida del cable), calculada con la Sección~\ref{sec:dcl} para cada torre en su ángulo de diseño ($\alpha = 90^\circ$) y con la geometría del CAD:
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{A -- uso clínico:} $T = \SI{1.96}{N}$, cable pasando por el canal. Como el análisis es lineal, sus resultados son $0.196\times$ los del caso B.
+\item \textbf{B -- sobrecarga:} $T = \SI{10}{N}$, cable pasando por el canal: $\vb F_B = T(\uv e_{BA} + \uv e_{BC})$.
+\item \textbf{C -- crítico:} $T = \SI{10}{N}$, cable amarrado en la torre: $\vb F_B = T\,\uv e_{BA}$.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Fuerzas aplicadas (N) en los ejes globales del modelo.}\label{tab:fuerzasfem}
+\begin{tabular}{@{}l c c ccc ccc@{}}
+\toprule
+& & & \multicolumn{3}{c}{Caso B} & \multicolumn{3}{c}{Caso C} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Modelo & $h$ (mm) & Agujero & $F_x$ & $F_y$ & $F_z$ & $F_x$ & $F_y$ & $F_z$ \\
+\midrule
+T1\_P1 & 18.1 & 1 & 4.74 & 1.50 & 0.80 & 5.14 & $-8.47$ & 1.31 \\
+T1\_P5 & 18.1 & 5 & 0.39 & 0.15 & 8.13 & 3.47 & $-8.44$ & 4.07 \\
+T4\_P1 & 61.5 & 1 & 11.93 & 2.87 & 5.36 & 7.59 & $-5.80$ & 2.96 \\
+T4\_P5 & 61.5 & 5 & 8.50 & 2.36 & 10.47 & 6.34 & $-5.80$ & 5.12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Matriz de estudios}
+Se usó un diseño factorial $2\times 2$ con los valores extremos de las dos variables del mecanismo: altura de la torre (mínima, \texttt{Fuerza\_14}, y máxima, \texttt{Fuerza\_60}) y posición en la base (agujero 1, alineado con el anular, y agujero 5, a \SI{29}{mm}). Como la respuesta es lineal y crece de forma monótona con la altura y con la distancia lateral, las configuraciones intermedias quedan acotadas por estos cuatro casos. Cada modelo tiene 4 estudios (B-10, B-20, C-10, C-20): 16 estudios en total.
+
+\subsection{Resultados}
+\begin{table}[H]
+\centering
+\caption{Resultados del FEM. $FS = 46.2/\sigma_{máx}$. Convergencia: cambio de $\sigma_{máx}$ en el último refinado / tolerancia pedida.}\label{tab:femres}
+\small
+\begin{tabular}{@{}l l c c c c c@{}}
+\toprule
+Modelo & Estudio & $\sigma_{máx}$ (MPa) & $\delta_{máx}$ (mm) & $FS_{mín}$ & Pasos & Convergencia \\
+\midrule
+T1\_P1 & B-10 & 3.08 & 0.018 & 14.99 & 4 & 8.2 / 10 \% \\
+       & B-20 & 3.08 & 0.018 & 14.99 & 4 & 8.2 / 20 \% \\
+       & C-10 & 13.10* & 0.040 & 3.53 & 6 & 28.8 / 10 \% (no) \\
+       & C-20 & 5.30 & 0.042 & 8.72 & 2 & 17.7 / 20 \% \\
+\midrule
+T1\_P5 & B-10 & 7.79 & 0.065 & 5.93 & 3 & 9.9 / 10 \% \\
+       & B-20 & 7.79 & 0.065 & 5.93 & 3 & 9.9 / 20 \% \\
+       & C-10 & 8.15 & 0.039 & 5.67 & 5 & 3.4 / 10 \% \\
+       & C-20 & 6.26 & 0.039 & 7.38 & -- & $<$ 20 \% \\
+\midrule
+T4\_P1 & B-10 & 10.46 & 0.244 & 4.42 & 3 & 3.9 / 10 \% \\
+       & B-20 & 10.46 & 0.244 & 4.42 & 3 & 3.9 / 20 \% \\
+       & C-10 & 34.71* & 0.453 & 1.33 & 6 & 16.8 / 10 \% (no) \\
+       & C-20 & 16.40 & 0.471 & 2.82 & 2 & $<$ 20 \% \\
+\midrule
+T4\_P5 & B-10 & 28.13 & 0.602 & 1.64 & 6 & 0 / 10 \% \\
+       & B-20 & 21.37 & 0.616 & 2.16 & 3 & 12.8 / 20 \% \\
+       & C-10 & 21.53* & 0.423 & 2.15 & 6 & 30.7 / 10 \% (no) \\
+       & C-20 & 28.13 & 0.424 & 1.64 & 5 & 15.5 / 20 \% \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright\footnotesize * Pico en el borde del contacto pasador--torre que crece u oscila con cada refinado (singularidad); se toma como límite superior.
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.49\linewidth]{fem_vm_T4P5_B10.png}\hfill
+\includegraphics[width=.49\linewidth]{fem_desp_T4P5_B10.png}\\[4pt]
+\includegraphics[width=.49\linewidth]{fem_vm_T4P1_B10.png}\hfill
+\includegraphics[width=.49\linewidth]{fem_conv_T1P1_C10.png}
+\caption{Resultados de Fusion 360. Arriba: T4\_P5, B-10, tensión de von Mises ($\sigma_{máx} = 28.13$ MPa en la unión pasador--torre) y desplazamiento ($\delta_{máx} = 0.602$ mm en la punta). Abajo: T4\_P1, B-10, von Mises (10.46 MPa, convergió con 3.9 \%) y T1\_P1, C-10, von Mises con su trazado de convergencia: el pico sube en cada refinado (28.8 \% en el último), señal de la singularidad.}\label{fig:femres}
+\end{figure}
+
+\subsection{Convergencia}
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{El desplazamiento convergió en todos los estudios} (cambio final $< 3\,\%$), así que la rigidez del modelo es confiable.
+\item \textbf{Caso B:} el esfuerzo convergió en todos los modelos. En T1\_P1, T1\_P5 y T4\_P1 las tolerancias de 10 \% y 20 \% dan exactamente el mismo resultado, porque ambas se cumplen en el mismo paso. En T4\_P5 el estudio de 20 \% se detuvo en el paso 3 (21.4 MPa), mientras que el de 10 \% siguió hasta 28.1 MPa: la tolerancia de 20 \% puede subestimar el pico.
+\item \textbf{Caso C:} con 10 \% el esfuerzo no convergió en T1\_P1, T4\_P1 ni T4\_P5: crece u oscila con cada refinado en el borde donde el pasador entra a la torre. Es una \textbf{singularidad numérica}: una esquina viva unida a un contacto \textit{Fijado} produce un esfuerzo que tiende a infinito al refinar la malla. Esos picos se reportan como límite superior conservador. En T1\_P5 el caso C sí convergió (8.15 MPa).
+\end{itemize}
+
+\subsection{Validación con cálculo a mano}
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{Proporcionalidad con la altura:} de T1\_P1 a T4\_P1 el esfuerzo del caso B crece $\times 3.4$, igual que la relación de alturas ($61.5/18.1 = 3.4$). Esto es lo que predice la teoría de vigas: $M = F_\perp h$ y $\sigma \propto M$.
+\item \textbf{Orden de magnitud:} para T1\_P1, caso C, la viga en voladizo da $\sigma \approx 1$--$1.5$ MPa nominal y 3--5 MPa con concentración en el agujero ($K_t \approx 3$), coherente con C-20 (5.3 MPa).
+\item \textbf{Factor de seguridad:} Fusion reporta $FS_{mín} = 14.99$ en T1\_P1 B-10, igual a $46.2/3.082$: el criterio usa el límite elástico del PETG.
+\end{itemize}
+
+\subsection{Análisis factorial}\label{sec:factorial}
+\begin{table}[H]
+\centering
+\caption{Esfuerzo máximo en el caso B (MPa) y efectos del diseño $2\times 2$.}\label{tab:factorial}
+\begin{tabular}{@{}l c c@{}}
+\toprule
+& Agujero 1 (alineada) & Agujero 5 (\SI{29}{mm}) \\
+\midrule
+Torre baja (18.1 mm) & 3.08 (FS 15.0) & 7.79 (FS 5.93) \\
+Torre alta (61.5 mm) & 10.46 (FS 4.42) & 28.13 (FS 1.64) \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{align}
+E_h &= \tfrac{(10.46-3.08) + (28.13-7.79)}{2} = 13.9 \text{ MPa} && \text{(altura)}\\
+E_p &= \tfrac{(7.79-3.08) + (28.13-10.46)}{2} = 11.2 \text{ MPa} && \text{(posición)}\\
+E_{hp} &= \tfrac{(28.13-7.79) - (10.46-3.08)}{2} = 6.5 \text{ MPa} && \text{(interacción)}
+\end{align}
+Los dos factores tienen un efecto parecido y la interacción es importante: alejar la torre del dedo sube el esfuerzo 4.7 MPa con la torre baja, pero 17.7 MPa con la torre alta. Los efectos se combinan de forma multiplicativa: la altura multiplica el esfuerzo por $\approx 3.5$ y la posición por $\approx 2.6$; juntas, por $9.1 \approx 3.5 \times 2.6$. Físicamente, el momento en la base es la fuerza lateral por la altura, y ambas crecen a la vez.
+
+\subsection{Interpretación}
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{Uso correcto (caso B):} tres de las cuatro configuraciones cumplen $FS \ge 3$. Solo falla la torre alta desplazada (T4\_P5, $FS = 1.64$).
+\item \textbf{Posición:} con la torre alineada, el cable carga la torre casi a compresión. Desplazada, la fuerza se vuelve lateral (en T1\_P5, $F_z = 8.13$ de \SI{8.14}{N}) y la torre trabaja a flexión. Además empuja el dedo hacia un lado. La alineación con el dedo es necesaria tanto mecánica como clínicamente.
+\item \textbf{Cable amarrado (caso C):} con la torre alta no cumple en ninguna posición ($FS$ entre 1.3 y 2.8). El cable debe pasar siempre por el canal hacia un anclaje en el antebrazo.
+\item \textbf{Zona crítica:} en todos los casos el esfuerzo máximo está en la unión pasador--torre--base. La torre y la valva trabajan con esfuerzos bajos.
+\item \textbf{Orientación de impresión:} contra la resistencia entre capas (\SI{19}{MPa}), T4\_P5 da $FS_Z = 0.68$ si la torre se imprime de pie. Las torres altas deben imprimirse acostadas, con las capas a lo largo de su eje (Sección~\ref{sec:imp}).
+\item \textbf{Uso clínico (caso A):} todos los esfuerzos son $0.196\times$ los del caso B: entre 0.6 y 5.5 MPa, con $FS > 8$ en todas las configuraciones.
+\end{enumerate}
+
+\noindent\textbf{Recomendaciones de diseño:} limitar las torres altas a los agujeros centrales (1 a 3); reducir la holgura del canal para que la torre se apoye en sus paredes y no solo en el pasador; usar un pasador metálico o con filete en los agujeros; y agregar un filete en el hombro de la torre.
+
+\subsection{Limitaciones}
+\begin{enumerate}[leftmargin=1.4em]
+\item Contactos \textit{Fijado}: no representan holgura ni deslizamiento, y generan la singularidad en el pasador. Un estudio más profundo usaría contactos con separación (no lineal).
+\item Material isótropo y lineal: no considera la anisotropía de la impresión, la fluencia lenta (\textit{creep}) ni la fatiga por uso prolongado.
+\item Restricción ideal: la valva se fijó por completo; el antebrazo real es blando y las correas permiten movimiento.
+\item Posición de la MCP estimada a partir del CAD (no está modelada), lo que afecta la dirección exacta de las fuerzas.
+\item Solo se simularon los extremos del diseño factorial; las configuraciones intermedias se infieren por la monotonía de la respuesta.
+\end{enumerate}
+
+\section{Modificación de un parámetro geométrico: altura de la torre}\label{sec:mod}
+El parámetro modificado es la altura $h$ de la torre, del centro del pasador al punto de salida del cable. Se compararon la torre más baja (\texttt{Fuerza\_14}, $h = \SI{18.1}{mm}$) y la más alta (\texttt{Fuerza\_60}, $h = \SI{61.5}{mm}$), con el resto del modelo igual (Sección~\ref{sec:fem}). Multiplicar la altura por 3.4 multiplica el esfuerzo máximo por 3.1 a 3.6 y baja el factor de seguridad del caso B de 15.0 a 4.4 con la torre alineada.
+
+\subsection{Por qué la altura}
+La altura es la variable de diseño del mecanismo: cada torre fija el ángulo de flexión en que el cable tira a $90^\circ$ (Tabla~\ref{tab:cobertura}). La torre baja sirve al final del tratamiento ($72.5$--$92^\circ$) y la alta al inicio ($50.5$--$70^\circ$), cuando el dedo está más rígido. A la vez, la altura es el brazo de palanca de la fuerza del cable sobre el pasador ($M = F_\perp h$), así que define la resistencia del mecanismo.
+
+\subsection{Comparación cuantitativa}
+\begin{table}[H]
+\centering
+\caption{Efecto de la altura de la torre. Caso C con el estudio de tolerancia 20 \% (C-10 tiene picos singulares). Razón = torre alta / torre baja.}\label{tab:mod}
+\small
+\begin{tabular}{@{}l l ccc ccc@{}}
+\toprule
+& & \multicolumn{3}{c}{Agujero 1 (alineada)} & \multicolumn{3}{c}{Agujero 5 (\SI{29}{mm})} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Caso & Magnitud & $h = 18.1$ & $h = 61.5$ & Razón & $h = 18.1$ & $h = 61.5$ & Razón \\
+\midrule
+B & $\sigma_{máx}$ (MPa) & 3.08 & 10.46 & $\times 3.4$ & 7.79 & 28.13 & $\times 3.6$ \\
+  & $\delta_{máx}$ (mm) & 0.018 & 0.244 & $\times 13.6$ & 0.065 & 0.602 & $\times 9.3$ \\
+  & $FS_{mín}$ & 14.99 & 4.42 & $-71\,\%$ & 5.93 & 1.64 & $-72\,\%$ \\
+\midrule
+C & $\sigma_{máx}$ (MPa) & 5.30 & 16.40 & $\times 3.1$ & 6.26 & 28.13 & $\times 4.5$ \\
+  & $\delta_{máx}$ (mm) & 0.042 & 0.471 & $\times 11.2$ & 0.039 & 0.424 & $\times 10.9$ \\
+  & $FS_{mín}$ & 8.72 & 2.82 & $-68\,\%$ & 7.38 & 1.64 & $-78\,\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.49\linewidth]{fem_vm_T1P1_B.png}\hfill
+\includegraphics[width=.49\linewidth]{fem_vm_T4P1_B10.png}
+\caption{Tensión de von Mises en el caso B con la torre alineada (agujero 1). Izquierda: torre baja, $\sigma_{máx} = 3.08$ MPa (estudio B-20, idéntico al B-10). Derecha: torre alta, $\sigma_{máx} = 10.46$ MPa. Cada escala de colores va de cero al máximo de su estudio.}\label{fig:modcomp}
+\end{figure}
+
+\subsection{Análisis}
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{Esfuerzo $\propto h$.} Con la torre alineada, el esfuerzo crece $\times 3.4$, la misma razón de alturas ($61.5/18.1 = 3.4$). Es lo que predice la viga en voladizo: $M = F_\perp h$ y $\sigma = M c/I$. Esta coincidencia valida el modelo FEM.
+\item \textbf{Desplazamiento cercano a $h^2$.} La teoría de vigas con empotramiento perfecto predice $\delta \propto h^3$ ($\times 39$), pero el FEM da $\times 9$ a $\times 14$, cerca de $h^2$ ($\times 11.6$). La mayor parte del desplazamiento de la punta viene del giro de la torre en el pasador: la deformación del pasador, la base y la valva hace girar la torre un ángulo proporcional al momento ($F h$), y la punta se mueve ese ángulo por la altura, es decir, con $h^2$. Aun así, el desplazamiento máximo (\SI{0.6}{mm}) es pequeño frente a la longitud del cable (unos \SI{109}{mm}): cambia el ángulo de tracción menos de $0.5^\circ$.
+\item \textbf{La altura amplifica el efecto de la posición.} Con la torre baja, desplazarla al agujero 5 aumenta el esfuerzo en \SI{4.7}{MPa}; con la torre alta, en \SI{17.7}{MPa}. Por eso la única configuración que no cumple en uso correcto es la torre alta desplazada (Sección~\ref{sec:fem}).
+\item \textbf{Compromiso clínico--mecánico.} La torre alta es necesaria al inicio del tratamiento, cuando el dedo tiene poca flexión, pero es la menos resistente. Cumple el criterio ($FS = 4.42 \ge 3$) solo si va alineada con el dedo y el cable pasa por el canal.
+\end{itemize}
+
+\subsection{Conclusión de la modificación}
+Aumentar la altura de la torre extiende el rango de tratamiento hacia flexiones menores, pero triplica el esfuerzo en la unión pasador--base y reduce el factor de seguridad alrededor de 70 \%. Para la torre de \SI{61.5}{mm} se recomienda: usarla solo en los agujeros centrales de la base, pasar siempre el cable por el canal, imprimirla acostada y, si se requiere más margen, aumentar su sección o usar un pasador metálico. Por interpolación lineal ($\sigma \propto h$), una torre de unos \SI{31.5}{mm} (\texttt{Fuerza\_30}) en el agujero 5 tendría $\sigma \approx \SI{13.6}{MPa}$ y $FS \approx 3.4$ en el caso B, así que las torres de esa altura o menos cumplirían en todas las posiciones. Este valor es una estimación; no se simuló.
+
+\section{Planeación de fabricación 3D}\label{sec:imp}
+Todas las piezas, incluido el pasador, se imprimen en PETG en una Creality Ender-3 V3 SE (perfil \texttt{CE3V3SE} de Ultimaker Cura): boquilla de \SI{0.4}{mm}, extrusor directo, boquilla hasta \SI{260}{\celsius}, cama hasta \SI{100}{\celsius} y volumen de impresión de $220 \times 220 \times 250$ mm. Se prepararon dos placas en Cura (Figura~\ref{fig:cura}): las dos valvas, y el mecanismo (base, torre y pasador). En total son 11 h 53 min y \SI{147}{g} de PETG.
+
+\subsection{Material: PETG}
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{Propiedades usadas en el FEM~\cite{umpetg}:} $E = \SI{1.94}{GPa}$ y $\sigma_y = \SI{46.2}{MPa}$ en el plano de impresión, pero solo \SI{19}{MPa} entre capas.
+\item \textbf{Ventajas frente al PLA:} es más tenaz y no se astilla si se rompe, tolera el sudor y la limpieza con alcohol, y soporta mejor el calor (unos \SI{80}{\celsius} frente a \SI{55}{\celsius}), por ejemplo dentro de un carro al sol.
+\item \textbf{Ajuste en caliente:} se puede retocar con pistola de calor para aliviar zonas de presión de la valva.
+\item \textbf{Desventajas:} hace hilos (\textit{stringing}) con facilidad, absorbe humedad y presenta fluencia lenta bajo carga sostenida. Por eso se exige $FS \ge 3$.
+\end{itemize}
+
+\subsection{Configuración en Cura}
+\begin{table}[H]
+\centering
+\caption{Placas preparadas en Cura (Ender-3 V3 SE, perfil \textit{Standard Quality}).}\label{tab:imp}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{1.9cm} >{\raggedright}X >{\raggedright}p{3.3cm} >{\raggedright\arraybackslash}p{2.3cm}@{}}
+\toprule
+Placa & Piezas y orientación & Parámetros & Resultado \tabularnewline
+\midrule
+1. Valvas & Valva volar y dorsal \textbf{de pie}, con el eje del antebrazo vertical. Ocupan $163.5 \times 169.4 \times 147.0$ mm. & Capa 0.2 mm; relleno 20 \%; soportes tipo árbol; adherencia activada & 10 h 39 min; \SI{138}{g}; 45.2 m \tabularnewline
+2. Mecanismo & Base apoyada en su cara inferior, con las paredes del canal hacia arriba; torre \textbf{de pie}; pasador \textbf{de pie}, con la cabeza abajo. Ocupan $50.1 \times 75.8 \times 30.0$ mm. & Capa 0.2 mm; relleno 30 \%; soportes bajo los voladizos y el agujero del pasador; borde de adherencia & 1 h 14 min; \SI{9}{g}; 3.06 m \tabularnewline
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.49\linewidth]{cura_valvas.png}\hfill
+\includegraphics[width=.49\linewidth]{cura_piezas.png}
+\caption{Vista de capas en Cura. Izquierda: las dos valvas de pie con soportes tipo árbol (azul claro). Derecha: pasador, base y torre con sus soportes y el borde de adherencia.}\label{fig:cura}
+\end{figure}
+
+\subsection{Justificación de las orientaciones y verificación con el FEM}
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{Valvas de pie:} las capas quedan como anillos alrededor del antebrazo, así que la presión de las correas trabaja en el plano de las capas. Los soportes tipo árbol se apoyan solo en las presillas y los bordes, y la cara interna, que toca la piel, queda sin marcas de soporte; solo se lijan los escalones de capa.
+\item \textbf{Torre de pie:} el agujero del pasador sale horizontal, con soportes, y las capas quedan perpendiculares al eje de la torre. La flexión en la base de la torre tracciona entonces entre capas, donde el PETG resiste \SI{19}{MPa}. La Tabla~\ref{tab:fsz} repite el FEM con ese límite.
+\item \textbf{Pasador de pie:} la sección sale redonda y el ajuste en el agujero es mejor. El cortante doble ocurre en el plano de una capa, pero con \SI{10}{N} es de apenas $\tau \approx \SI{0.4}{MPa}$, muy por debajo de la resistencia entre capas.
+\item \textbf{Base:} el pasador carga las paredes del canal en el plano de sus capas, que es la dirección resistente.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Factor de seguridad entre capas de la torre impresa de pie, $FS_Z = 19/\sigma_{máx}$. Caso A $= 0.196 \times$ caso B.}\label{tab:fsz}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+Configuración & $\sigma_B$ (MPa) & $FS_Z$, caso B (10 N) & $\sigma_A$ (MPa) & $FS_Z$, caso A (1.96 N) \\
+\midrule
+T1\_P1 & 3.08 & 6.2 & 0.60 & 31.5 \\
+T1\_P5 & 7.79 & 2.4 & 1.53 & 12.4 \\
+T4\_P1 & 10.46 & 1.8 & 2.05 & 9.3 \\
+T4\_P5 & 28.13 & 0.68 & 5.51 & 3.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Con la carga clínica (caso A) todas las configuraciones cumplen $FS_Z \ge 3$ aunque la torre se imprima de pie. Con la sobrecarga de \SI{10}{N}, en cambio, la torre alta impresa de pie no cumple. Por eso la torre baja se puede imprimir de pie, como en la placa 2, pero se recomienda imprimir \textbf{acostadas} las torres de 31.5 y 61.5 mm, con el agujero del pasador vertical: así los filamentos corren a lo largo de la torre y el límite vuelve a ser \SI{46.2}{MPa}.
+
+\subsection{Parámetros recomendados para el PETG}
+Las capturas de Cura muestran la altura de capa, el relleno, los soportes y la adherencia. Los demás parámetros del material se ajustan así para PETG en esta impresora:
+\begin{table}[H]
+\centering
+\caption{Parámetros recomendados del material (no visibles en las capturas).}\label{tab:cura}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{3.6cm} >{\raggedright}p{4.2cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Parámetro (Cura) & Valor & Motivo \\
+\midrule
+Temperatura de impresión & 235--\SI{245}{\celsius} & Unión entre capas; el fusor admite hasta \SI{260}{\celsius} \\
+Temperatura de la placa & 70--\SI{80}{\celsius} & Adherencia del PETG \\
+Ventilador & 0 \% en la primera capa; 30--50 \% después & Más ventilador mejora puentes pero reduce la unión entre capas \\
+Velocidad & 60--\SI{80}{mm/s}; pared exterior \SI{40}{mm/s} & El PETG no aprovecha las velocidades altas de la impresora (hasta \SI{250}{mm/s}) \\
+Retracción & 0.8--\SI{1.0}{mm} a \SI{40}{mm/s} & Extrusor directo; reduce hilos \\
+Expansión horizontal de orificios & $+0.1$ mm & Los agujeros salen más pequeños en FDM \\
+Superficie & Barra de pegamento sobre la lámina & Evita que el PETG se adhiera demasiado y arranque el recubrimiento \\
+Filamento & Secar a \SI{65}{\celsius} durante 4--6 h & El PETG húmedo hace burbujas y hilos \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Tolerancias de ensamble}
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{Pasador $\varnothing 4.0$ en agujeros $\varnothing 4.15$:} la holgura es de solo \SI{0.075}{mm} por lado. Después de imprimir, repasar los agujeros de la base y de la torre con una broca de \SI{4.2}{mm} a mano.
+\item \textbf{Canal del cable:} repasar los agujeros con una broca de \SI{2.5}{mm} y redondear las bocas con lija o una broca más grande, para que el cable no se corte.
+\item \textbf{Torre en el canal de la base:} holgura de diseño de \SI{0.2}{mm} por lado. La placa 2 (1 h 14 min) sirve como pieza de prueba antes de imprimir las demás torres.
+\item \textbf{Agujeros de fijación de la base:} para los tornillos a la valva; repasar con la broca del tornillo.
+\end{itemize}
+
+\subsection{Masa, material y tiempo}
+\begin{table}[H]
+\centering
+\caption{Masa estimada con el volumen del CAD (piezas sólidas, $\rho = \SI{1.27}{g/cm^3}$) y la que reporta Cura.}\label{tab:masa}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+Placa & CAD sólido (g) & Cura (g) & Tiempo en Cura \\
+\midrule
+Valvas volar y dorsal & 157.5 & 138 & 10 h 39 min \\
+Base, torre y pasador & 8.7 & 9 & 1 h 14 min \\
+\midrule
+\textbf{Total impreso} & \textbf{166.2} & \textbf{147} & \textbf{11 h 53 min} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\noindent Las valvas pesan menos que la estimación sólida por el relleno de 20 \%, aunque Cura incluye los soportes. Las dos placas usan 48.3 m de filamento de \SI{1.75}{mm}, unos 15 \% de un rollo de \SI{1}{kg}. Las otras tres torres y el anillo suman unos \SI{26}{g} como piezas sólidas (estimación con el CAD; no se cortaron en Cura).
+
+\subsection{Postproceso y ensamble}
+\begin{enumerate}[leftmargin=1.4em]
+\item Retirar los soportes de las valvas y lijar con grano 240 los bordes que tocan la piel; redondearlos (radio $\ge$ \SI{1}{mm}).
+\item Repasar agujeros (pasador \SI{4.2}{mm}, canal \SI{2.5}{mm}) y quitar hilos con una pistola de calor a baja temperatura.
+\item Pegar espuma de \SI{2}{mm} en la cara interna de las valvas y del anillo, para repartir la presión.
+\item Fijar la base a la valva volar con sus tornillos, colocar la torre en el agujero 1 y bloquearla con el pasador.
+\item Pasar las correas de velcro por las presillas, ponerle la férula al paciente y ajustar la tensión del cable hasta un estiramiento sin dolor (como máximo \SI{200}{g}).
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{wang} J.~Wang \emph{et al.}, ``Efficacy of static progressive splinting in the management of metacarpophalangeal joint stiffness,'' \emph{Hong Kong J. Occup. Ther.}, 2014. \url{https://doaj.org/article/9f9bfa017acf41a195dacea49f6b91e4}
+\bibitem{jcm} ``Force application in orthoses for PIP joint flexion contracture,'' \emph{J. Clin. Med.}, vol.~12, no.~8, 2855, 2023. \url{https://www.mdpi.com/2077-0383/12/8/2855}
+\bibitem{glasgow} C.~Glasgow y E.~Ballard, estudio comparativo de ortesis dinámicas, estáticas progresivas y seriadas. \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC10584062}
+\bibitem{orfit} Orfit, ``Dynamic orthoses and force application.'' \url{https://orfit.com/blog/dynamic-orthoses-and-force-application}
+\bibitem{hsr} Hand Surgery Resource, ``Dynamic splinting for MP joint flexion contracture.'' \url{https://www.handsurgeryresource.net/taxonomy/term/813}
+\bibitem{umpetg} Ultimaker, ``PETG Technical Data Sheet.'' \url{https://um-support-files.ultimaker.com/materials/2.85mm/tds/PETG/Ultimaker-PETG-TDS-v1.00.pdf}
+\bibitem{mskey} ``Mobilization splints: dynamic, serial-static, and static progressive splinting,'' MusculoskeletalKey, cap.~11. \url{https://musculoskeletalkey.com/mobilization-splints-dynamic-serial-static-and-static-progressive-splinting/}
+\end{thebibliography}
+
+\end{document}

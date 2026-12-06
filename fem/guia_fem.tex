@@ -1,0 +1,367 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm,headheight=28pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns,decorations.pathmorphing,decorations.markings,angles,quotes}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={.}}
+\usepackage{hyperref}
+
+% ---------- estilo (igual al informe anterior) ----------
+\definecolor{udea}{HTML}{0B7A3E}
+\definecolor{tens}{HTML}{2A6FDB}
+\definecolor{fuer}{HTML}{E4572E}
+\definecolor{seg}{HTML}{8A8A8A}
+\hypersetup{colorlinks=true,linkcolor=udea,urlcolor=tens,citecolor=udea}
+\titleformat{\section}{\color{udea}\Large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\color{udea}\large\bfseries}{\thesubsection}{0.6em}{}
+\captionsetup{labelfont={color=udea,bf},font=small}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\contentsname}{Contenido}
+\renewcommand{\refname}{Referencias}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\IfFileExists{../informe/figuras/logo_udea.png}{\includegraphics[height=22pt]{../informe/figuras/logo_udea.png}}{\color{udea}\bfseries\footnotesize UNIVERSIDAD\\ DE ANTIOQUIA}}
+\fancyhead[R]{\color{udea}\small Biomecánica Computacional}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\pend}[1]{\colorbox{yellow!35}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{Pendiente:} #1}}}
+\newcommand{\uv}[1]{\hat{\mathbf{#1}}}
+\newcommand{\vb}[1]{\mathbf{#1}}
+
+% estilos TikZ comunes
+\tikzset{
+  segm/.style={line width=3pt,seg,line cap=round},
+  art/.style={circle,draw=fuer,fill=white,line width=1pt,inner sep=2.2pt},
+  tenso/.style={-{Stealth[length=3mm]},tens,line width=1.2pt},
+  fuerza/.style={-{Stealth[length=3mm]},fuer,line width=1.2pt},
+  reac/.style={-{Stealth[length=2.6mm]},black,line width=.9pt},
+  cuerda/.style={tens,line width=1pt},
+  cota/.style={{Bar[]Stealth[length=2mm]}-{Stealth[length=2mm]Bar[]},line width=.5pt},
+  proy/.style={dashed,black!60,line width=.5pt},
+}
+
+\begin{document}
+\begin{titlepage}
+\centering
+\IfFileExists{../informe/figuras/logo_udea.png}{\includegraphics[height=2.4cm]{../informe/figuras/logo_udea.png}\\[1em]}{}
+{\large Facultad de Ingeniería\\ Programa de Bioingeniería\\ Biomecánica Computacional\par}
+\vspace{3cm}
+{\LARGE\bfseries Guía para la simulación FEM\\[4pt] del mecanismo de torres\par}
+\vspace{.6cm}
+{\large Férula estática progresiva de flexión MCP (dedo anular)\\ Fusion 360 -- \textit{Static Stress}\par}
+\vspace{3cm}
+{\large Alejandro Loturco Acevedo\\ Ruben Dario Caro Lopez\par}
+\vfill
+{\large Medellín, diciembre de 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\vspace{1em}
+\pend{la posición de la MCP se estimó desde el STEP (no está modelada): las cargas usan $d \approx 85$, $y_P \approx 26$ y $s \approx 32$ mm. Si al medir en Fusion cambian más de 5 mm, se recalculan.}
+\newpage
+
+% =====================================================
+\section{Objetivo y alcance}
+Evaluar los esfuerzos, desplazamientos y factores de seguridad del mecanismo de ajuste (base deslizante, torre y pasador, junto con el parche de concha donde se fija la base) en función de dos variables del mecanismo:
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{Altura del bloque (torre):} $h = 11$, 22, 39 y \SI{60}{mm}, medida del centro del pasador ($P$) al punto más alto del canal ($B$).
+\item \textbf{Posición lateral del bloque en la base:} 5 agujeros separados \SI{7.25}{mm}, numerados del 1 al 5. En el modelo actual el canal de la torre queda alineado con el anillo del anular cuando el pasador está en el \textbf{agujero 1} (desfase de \SI{0.4}{mm}); cada agujero siguiente aleja la torre \SI{7.25}{mm} del plano del dedo.
+\end{enumerate}
+El estudio responde a los puntos 4 y 5 de la rúbrica: condiciones de carga representativas, restricciones, resultados e interpretación.
+
+% =====================================================
+\section{Revisión del CAD (STEP del 2 de diciembre)}
+El archivo tiene 7 cuerpos:
+\begin{table}[H]
+\centering
+\caption{Cuerpos del STEP y medidas usadas en la guía (mm).}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+Cuerpo & Observación \\
+\midrule
+Concha en dos valvas & Valva volar (con la base) y valva dorsal. Para el FEM solo se usa un parche de la valva volar. \\
+Base deslizante & $40 \times 16 \times 13$; 5 agujeros $\varnothing 4.15$ a 7.25; 2 agujeros $\varnothing 4.7$ a 13 de fijación. Inclinada unos $16^\circ$ respecto al eje lateral de la férula. \\
+Torre & $37.5 \times 15.5 \times 11$. Canal en ``V'' formado por dos agujeros rectos $\varnothing 2.5$ que se cortan en el vértice $B$ a $h \approx 31.5$ del pasador. Ángulo entre tramos: $120^\circ$ (desvío del cable de $60^\circ$). \\
+Anillo & Lazo en gota de $36 \times 19 \times 9$, con agujero $\varnothing 2.5$ para el cable, alineado lateralmente con el canal de la torre. Dedo en el modelo: unos $25^\circ$ de flexión. \\
+Dos bloques pequeños & $14 \times 15 \times 8$ sobre la valva dorsal, sin agujeros. No intervienen en el FEM. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Ajustes recomendados antes del FEM:}
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{Material sobre el vértice del canal:} hay solo \SI{2.7}{mm} entre $B$ y la punta de la torre (\SI{1.5}{mm} sobre el borde del agujero). Súbanlo a \SI{5}{mm} sobre $B$, como en el corte A--A.
+\item \textbf{Dirección del agujero distal:} apunta $15^\circ$ fuera de la línea real hacia el anillo (sobre todo hacia un lado). Reorientarlo, o usar el canal curvo con bocas acampanadas, evita que el cable roce el borde.
+\item \textbf{Vértice en V:} el cable se dobla en una arista. Lo ideal es redondearlo (canal curvo $R \approx 10$); si se deja en V, pongan un filete de al menos \SI{2}{mm} en la arista interna.
+\item \textbf{Juego de torres:} el modelo tiene una sola torre ($h \approx 31.5$). Hagan las 4 versiones ($h$ = 11, 22, 39 y 60) con \textit{Configure} o como componentes separados.
+\end{enumerate}
+
+% =====================================================
+\section{Matriz de estudios}
+No hace falta simular las 20 combinaciones (4 alturas $\times$ 5 posiciones). Se usan dos barridos:
+
+\begin{table}[H]
+\centering
+\caption{Estudios a correr. La posición 1 es la alineada con el dedo; la 5 es la más alejada.}\label{tab:matriz}
+\begin{tabularx}{\linewidth}{@{}c l l X@{}}
+\toprule
+Estudio & Torre ($h$) & Agujero (desfase) & Qué se evalúa \\
+\midrule
+E1 & 1 (11 mm) & 1 (0 mm) & Efecto de la altura \\
+E2 & 2 (22 mm) & 1 (0 mm) & Efecto de la altura \\
+E3 & 3 (39 mm) & 1 (0 mm) & Efecto de la altura \\
+E4 & 4 (60 mm) & 1 (0 mm) & Efecto de la altura; caso de referencia \\
+E5 & 4 (60 mm) & 3 (14.5 mm) & Efecto de la posición lateral \\
+E6 & 4 (60 mm) & 5 (29 mm) & Efecto de la posición lateral; peor caso \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent Cada estudio se corre con los tres casos de carga de la Sección~\ref{sec:cargas} (en Fusion, tres \textit{Load Cases} dentro del mismo estudio).
+
+% =====================================================
+\section{Preparación del modelo en Fusion}\label{sec:prep}
+\begin{enumerate}[leftmargin=1.4em]
+\item \textbf{Diseño aparte para la simulación.} Abran \texttt{final.f3d} y guárdenlo como \texttt{FEM\_torres.f3d}. Así la simplificación no daña el modelo de diseño.
+\item \textbf{Componentes separados.} Si los cuerpos están en un solo componente, conviértanlos: clic derecho en cada cuerpo $\to$ \textit{Create Components from Bodies}. Deben quedar: concha, base, torre, pasador y anillo.
+\item \textbf{Recortar un parche de la valva volar.} La concha perforada completa genera una malla muy pesada. Hagan un parche alrededor de la base:
+  \begin{itemize}
+  \item \textit{Construct $\to$ Offset Plane} a $\pm\SI{40}{mm}$ del centro de la base en la dirección del antebrazo, y otros dos a $\pm\SI{40}{mm}$ en dirección lateral.
+  \item \textit{Modify $\to$ Split Body} de la concha con esos cuatro planos. Conserven solo el parche central de unos $80 \times 80$ mm, con su curvatura y sus perforaciones reales.
+  \end{itemize}
+\item \textbf{Alinear los ejes.} Para que las fuerzas se escriban directamente, orienten el subconjunto parche + base + torre + pasador con \textit{Modify $\to$ Align} o \textit{Move/Copy} (rotación) de modo que:
+  \begin{itemize}
+  \item $+X$ = a lo largo del antebrazo, hacia los dedos (distal);
+  \item $+Y$ = eje de la torre, hacia afuera de la concha (volar);
+  \item $+Z$ = lateral, perpendicular a los dos anteriores (regla de la mano derecha). Como la base está inclinada, el deslizamiento de la torre no es paralelo a $Z$: muévanla siempre de agujero en agujero, no con una distancia en $Z$.
+  \end{itemize}
+  Verifíquenlo con el triedro de la esquina inferior izquierda. Si no pueden alinear, las fuerzas de la Tabla~\ref{tab:cargas} deben rotarse al sistema global del modelo.
+\item \textbf{Las 4 torres.} Usen \textit{Configure} con el parámetro \texttt{h\_torre} = 11, 22, 39, 60, o guarden 4 componentes de torre. En cada estudio debe estar activa una sola torre.
+\item \textbf{Posición lateral.} Con la \textit{Joint} tipo \textit{Slider} entre torre y base, muevan la torre al agujero 1, 3 o 5. Si no tienen la \textit{joint}, usen \textit{Move} con \textit{Point to Point} del centro del agujero de la torre al centro del agujero de la base. El pasador debe quedar dentro del agujero correspondiente.
+\item \textbf{Limpieza de geometría} (en el espacio \textit{Simplify} del estudio): quiten el anillo, el número grabado de la torre y los filetes menores de \SI{0.5}{mm} fuera de las zonas críticas (\textit{Remove Features}). No quiten el filete del hombro de la torre ni los del canal.
+\end{enumerate}
+
+% =====================================================
+\section{Material}
+\begin{table}[H]
+\centering
+\caption{Material PETG para crear en \textit{Study Materials} (si no está en la biblioteca: \textit{Manage Physical Material $\to$ copiar un plástico y editar}). Valores del TDS de Ultimaker PETG.}
+\begin{tabularx}{\linewidth}{@{}X l@{}}
+\toprule
+Propiedad & Valor \\
+\midrule
+Módulo de Young (impreso en XY) & \SI{1.94}{GPa} \\
+Coeficiente de Poisson & 0.38 \\
+Densidad & \SI{1.27}{g/cm^3} \\
+Límite elástico (XY) & \SI{46.2}{MPa} \\
+Resistencia a la tracción entre capas (Z) & \SI{19.0}{MPa} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\noindent Asignen PETG a todas las piezas. Si el pasador será metálico, asígnenle \textit{Steel}. Fusion trata el material como isótropo: por eso el factor de seguridad se revisa contra los dos límites (XY y Z) en la Sección~\ref{sec:result}.
+
+% =====================================================
+\section{Contactos}
+\begin{enumerate}[leftmargin=1.4em]
+\item \textit{Contacts $\to$ Automatic Contacts}, tolerancia \SI{0.1}{mm}.
+\item Revisen el administrador de contactos y dejen:
+\begin{itemize}
+\item base -- parche de concha: \textbf{Bonded} (atornillada y apoyada);
+\item torre -- base: \textbf{Bonded};
+\item pasador -- torre y pasador -- base: \textbf{Bonded}.
+\end{itemize}
+\item \textit{Bonded} mantiene el análisis lineal y rápido. Es una simplificación: supone que no hay holgura en el canal ni en el pasador. Menciónenlo en el informe. Opcional: repetir E4 con \textbf{Separation} entre torre y base para ver cuánto cambia.
+\end{enumerate}
+
+% =====================================================
+\section{Restricciones}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.9]
+  % parche curvo
+  \draw[fill=udea!10,draw=udea!70,line width=.8pt] (-4.2,0) .. controls (-1.5,0.45) and (1.5,0.45) .. (4.2,0) -- (4.2,-0.35) .. controls (1.5,0.1) and (-1.5,0.1) .. (-4.2,-0.35) -- cycle;
+  \foreach \x in {-3.4,-2.6,2.6,3.4} \fill[white] (\x,{-0.12+0.025*(4.2-abs(\x))}) circle (0.09);
+  \node[font=\small,udea!70!black] at (-3.0,-0.75) {parche de concha};
+  % bordes fijos
+  \foreach \sx in {-1,1} {
+    \draw[line width=1.6pt,fuer] (\sx*4.2,0) -- (\sx*4.2,-0.35);
+    \foreach \k in {0,...,3} \draw[fuer,line width=.5pt] (\sx*4.2,{-0.09*\k}) -- ++(\sx*0.25,-0.12);
+  }
+  \node[font=\small,fuer,align=center] at (5.3,0.6) {\textit{Fixed}\\(caras de corte)};
+  \node[font=\small,fuer,align=center] at (-5.3,0.6) {\textit{Fixed}\\(caras de corte)};
+  % base
+  \draw[fill=black!12,line width=.7pt] (-0.9,0.32) rectangle (0.9,1.3);
+  \node[font=\small,anchor=west] at (1.0,0.75) {base};
+  % torre
+  \draw[fill=seg!35,line width=.7pt] (-0.25,0.55) rectangle (0.25,4.0);
+  \draw[fill=white] (0,0.85) circle (0.09); \node[font=\small,anchor=east] at (-0.35,0.85) {$P$};
+  \draw[line width=.6pt] (-0.25,3.55) .. controls (0,3.8) .. (0.25,3.55);
+  \node[circle,draw=tens,fill=white,line width=1pt,inner sep=1.4pt] at (0,3.7) {};
+  \node[font=\small,anchor=east] at (-0.35,3.75) {$B$};
+  \node[font=\small,anchor=west] at (0.35,2.4) {torre};
+  % fuerza
+  \draw[-{Stealth[length=3mm]},fuer,line width=1.3pt] (0,3.7) -- ++(1.9,-0.7) node[right,font=\small,align=left] {$\vb F_B$ en la cara\\del canal};
+  % ejes
+  \begin{scope}[shift={(-4.0,2.6)}]
+    \draw[-{Stealth},line width=.7pt] (0,0) -- (0.9,0) node[right,font=\small] {$X$ (distal)};
+    \draw[-{Stealth},line width=.7pt] (0,0) -- (0,0.9) node[above,font=\small] {$Y$ (torre)};
+    \draw[line width=.7pt] (0,0) circle (0.1); \fill (0,0) circle (0.03);
+    \node[font=\small,anchor=north east] at (-0.05,-0.05) {$Z$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Condiciones de frontera del estudio: bordes de corte del parche fijos y fuerza resultante del cable aplicada en la cara interna del canal de la torre.}\label{fig:bc}
+\end{figure}
+\begin{enumerate}[leftmargin=1.4em]
+\item \textit{Constraints $\to$ Fixed} en las \textbf{cuatro caras de corte del parche}. Representan la continuidad con el resto de la férula, que está sujeta al antebrazo con las correas.
+\item Alternativa (más blanda): \textit{Frictionless} en la cara interna del parche (apoyo en el antebrazo) y \textit{Fixed} solo en dos caras de corte opuestas. Si la usan, apliquen la misma en todos los estudios.
+\item No fijen la base ni la torre: la carga debe pasar por el pasador y la base hasta la concha.
+\end{enumerate}
+
+% =====================================================
+\section{Casos de carga}\label{sec:cargas}
+\subsection{Cómo se obtienen}
+La tensión $T$ del cable actúa igual en sus dos tramos (sin fricción). La fuerza sobre la torre es la suma de los dos tramos que salen del canal (Sección 4 del informe):
+\begin{equation}
+\vb F_B = T\,\uv e_{BA} + T\,\uv e_{BC}, \qquad
+\uv e_{BA} = \frac{\vb A - \vb B}{\lVert \vb A - \vb B\rVert}, \quad
+\uv e_{BC} = \frac{\vb C - \vb B}{\lVert \vb C - \vb B\rVert}
+\end{equation}
+donde $A$ es el agujero del anillo, $B$ el punto más alto del canal y $C$ el anclaje del cable. Cada torre se evalúa con el dedo en el ángulo para el que fue diseñada (cable a 90°).
+
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{Caso A -- uso clínico:} $T = \SI{1.96}{N}$ (200 g, límite recomendado), cable pasando por el canal.
+\item \textbf{Caso B -- sobrecarga:} $T = \SI{10}{N}$ (unas 5 veces el uso clínico; el paciente aprieta de más), cable pasando por el canal.
+\item \textbf{Caso C -- crítico:} $T = \SI{10}{N}$ solo en el tramo hacia el anillo ($\vb F_B = T\,\uv e_{BA}$). Representa el cable amarrado en la torre o el anclaje $C$ suelto: la torre trabaja a flexión. Es el caso de diseño.
+\end{itemize}
+
+\subsection{Valores para Fusion}
+\begin{table}[H]
+\centering
+\caption{Componentes de $\vb F_B$ (N) en los ejes de la Sección~\ref{sec:prep}, calculadas con la geometría del STEP: dirección del tramo hacia $C$ tomada del agujero proximal del canal, punto $A$ en el agujero del anillo con el dedo en el ángulo de diseño de cada torre.}\label{tab:cargas}
+\begin{tabular}{@{}c c c c ccc ccc@{}}
+\toprule
+& & & & \multicolumn{3}{c}{Caso B (pasa, 10 N)} & \multicolumn{3}{c}{Caso C (amarrada, 10 N)} \\
+\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Estudio & $h$ & Ag. & $\theta$ & $F_X$ & $F_Y$ & $F_Z$ & $F_X$ & $F_Y$ & $F_Z$ \\
+\midrule
+E1 & 11 & 1 & $87^\circ$ & 0.24 & $-2.50$ & $-1.69$ & 9.97 & $-0.43$ & $-0.65$ \\
+E2 & 22 & 1 & $80^\circ$ & 0.81 & $-5.83$ & $-1.63$ & 9.84 & $-1.64$ & $-0.66$ \\
+E3 & 39 & 1 & $71^\circ$ & 1.84 & $-9.75$ & $-1.49$ & 9.42 & $-3.28$ & $-0.68$ \\
+E4 & 60 & 1 & $61^\circ$ & 2.71 & $-12.86$ & $-1.32$ & 8.70 & $-4.88$ & $-0.69$ \\
+E5 & 60 & 3 & $61^\circ$ & 2.61 & $-12.76$ & 1.78 & 8.69 & $-4.93$ & 0.47 \\
+E6 & 60 & 5 & $61^\circ$ & 2.60 & $-12.34$ & 4.72 & 8.55 & $-4.92$ & 1.63 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\noindent Con la geometría real, las torres dan $90^\circ$ a: torre 1, $87^\circ$; torre 2, $80^\circ$; torre 3, $71^\circ$; torre 4, $61^\circ$. Juntas cubren de $50^\circ$ a $97^\circ$ con $\pm 10^\circ$.
+\noindent \textbf{Caso A:} multipliquen las componentes del caso B por 0.196 (por ejemplo, E4: $F_X = 0.53$, $F_Y = -2.52$, $F_Z = -0.26$ N).
+
+\subsection{Aplicación en Fusion}
+\begin{enumerate}[leftmargin=1.4em]
+\item \textit{Loads $\to$ Structural Loads $\to$ Force}.
+\item Seleccionen la \textbf{cara interna del canal} de la torre (la superficie curva del \textit{Sweep}). Si el canal está dividido en varias caras, selecciónenlas todas.
+\item \textit{Direction Type: Vector (x, y, z)} y escriban $F_X$, $F_Y$, $F_Z$ de la tabla. Revisen que la flecha apunte hacia el anillo (caso C) o hacia la concha (caso B).
+\item Desactiven la gravedad (\textit{Gravity: off}): el peso de las piezas es despreciable.
+\item Creen los tres casos con \textit{Load Case $\to$ New Load Case} (A, B y C) copiando las restricciones.
+\end{enumerate}
+
+% =====================================================
+\section{Malla}
+\begin{enumerate}[leftmargin=1.4em]
+\item \textit{Mesh $\to$ Mesh Settings}: desmarquen \textit{Model-based size} y usen tamaño absoluto de \SI{1.5}{mm}. Elementos \textbf{parabólicos}. \textit{Maximum turn angle} 60°, \textit{Grading factor} 1.1.
+\item \textit{Local Mesh Control} de \SI{0.4}{mm} en: cara del canal, agujeros del pasador (torre y base), hombro donde la torre entra a la base y bordes de los agujeros del parche cercanos a la base.
+\item \textit{Adaptive Mesh Refinement} (en \textit{Study Settings}): activado, 3 refinamientos, criterio de 10 \% en von Mises. Así verifican la convergencia sin repetir el estudio a mano.
+\item Antes de resolver, \textit{Preview Mesh} y revisen que el canal y el hombro tengan al menos 3 elementos en el espesor.
+\end{enumerate}
+
+% =====================================================
+\section{Solución y resultados}\label{sec:result}
+\begin{enumerate}[leftmargin=1.4em]
+\item \textit{Solve} (local o en la nube). Para varios estudios, \textit{Solve All}.
+\item Revisen en este orden:
+  \begin{enumerate}
+  \item \textbf{Reaction Force:} la suma en las caras fijas debe ser igual y opuesta a $\vb F_B$. Si no, la carga o las restricciones están mal.
+  \item \textbf{Displacement (Total y en $X$):} desplazamiento de la punta de la torre (\textit{Probe} en $B$).
+  \item \textbf{Stress -- Von Mises:} valor máximo y ubicación (hombro de la torre, pasador, canal o parche).
+  \item \textbf{Safety Factor:} mínimo por cuerpo.
+  \end{enumerate}
+\item En \textit{Results $\to$ Legend Options} fijen la misma escala de colores para todos los estudios del mismo caso.
+\item Para el informe: captura de von Mises, desplazamiento y factor de seguridad por estudio, y la animación de la deformada para la presentación.
+\end{enumerate}
+
+\subsection{Criterios de aceptación}
+\begin{itemize}[leftmargin=1.4em]
+\item $FS_{XY} = 46.2/\sigma_{máx} \ge 3$ (torre impresa acostada).
+\item $FS_{Z} = 19.0/\sigma_{máx}$ (referencia si la pieza se imprimiera de pie).
+\item Desplazamiento de $B$ en el caso B $\le \SI{1}{mm}$, para que la línea de tracción no cambie más de $\approx\delta/L_1 \approx 0.5^\circ$.
+\end{itemize}
+
+% =====================================================
+\section{Valores esperados (validación a mano)}
+Torre como viga en voladizo empotrada en el pasador, sección $b\times t = 11 \times 10$ mm, $I = b t^3/12 = \SI{917}{mm^4}$:
+\begin{equation}
+\sigma = \frac{6\,F_X h}{b\,t^2} + \frac{6\,F_Z h}{t\,b^2} + \frac{|F_Y|}{b\,t}, \qquad
+\delta = \frac{F_X h^3}{3 E I}, \qquad
+\sigma_{FEM} \approx K_t\,\sigma, \ K_t \approx 1.6
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Valores esperados con la teoría de vigas (geometría estimada). El FEM debe dar el mismo orden de magnitud; diferencias de 20--60 \% son normales por $K_t$, la flexibilidad del pasador y la base.}
+\begin{tabular}{@{}c c c ccc ccc@{}}
+\toprule
+& & & \multicolumn{3}{c}{Caso B} & \multicolumn{3}{c}{Caso C} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+Estudio & $h$ & Ag. & $M$ (N·mm) & $\sigma$ (MPa) & $\delta$ (mm) & $M$ (N·mm) & $\sigma$ (MPa) & $\delta$ (mm) \\
+\midrule
+E1 & 11 & 1 & 3 & 0.13 & 0.000 & 110 & 0.64 & 0.002 \\
+E2 & 22 & 1 & 18 & 0.33 & 0.002 & 216 & 1.27 & 0.020 \\
+E3 & 39 & 1 & 72 & 0.77 & 0.020 & 367 & 2.17 & 0.105 \\
+E4 & 60 & 1 & 163 & 1.40 & 0.110 & 522 & 3.10 & 0.352 \\
+E5 & 60 & 3 & 157 & 1.50 & 0.106 & 521 & 3.03 & 0.352 \\
+E6 & 60 & 5 & 156 & 2.37 & 0.105 & 513 & 3.33 & 0.346 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\noindent Pasador en cortante doble (caso C, E4): $\tau = \lVert\vb F_B\rVert / (2\cdot\pi d_p^2/4) = 10/(2 \cdot 12.57) \approx \SI{0.40}{MPa}$.
+
+% =====================================================
+\section{Tabla de resultados para llenar}
+\begin{table}[H]
+\centering
+\caption{Resultados del FEM (caso C, crítico). Repetir para los casos A y B.}
+\begin{tabularx}{\linewidth}{@{}c c c X X X X@{}}
+\toprule
+Estudio & $h$ & Ag. & $\sigma_{VM,máx}$ (MPa) y ubicación & $\delta_B$ (mm) & $FS_{mín}$ & Reacción (N) \\
+\midrule
+E1 & 11 & 1 & & & & \\
+E2 & 22 & 1 & & & & \\
+E3 & 39 & 1 & & & & \\
+E4 & 60 & 1 & & & & \\
+E5 & 60 & 3 & & & & \\
+E6 & 60 & 5 & & & & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================
+\section{Cómo interpretar}
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{Altura (E1--E4):} en el caso C el momento en el pasador crece casi linealmente con $h$ ($M \approx F_X h$), así que el esfuerzo debe crecer de forma parecida y el desplazamiento con $h^3$. Grafiquen $\sigma_{máx}$ y $\delta_B$ contra $h$.
+\item \textbf{Posición (E4--E6):} alejar la torre del plano del dedo agrega una componente lateral $F_Z$ (hasta \SI{4.7}{N} en E6, caso B); el esfuerzo sube algo (flexión lateral) y aparece torsión en la base. Si el aumento es pequeño, la conclusión es que la posición lateral no compromete la resistencia, pero sí la alineación del cable con el dedo.
+\item \textbf{Caso B frente a C:} con el cable pasando por el canal la torre trabaja casi solo a compresión y los esfuerzos son bajos; si el cable se amarra en la torre, la flexión manda. Esto justifica el diseño con canal y anclaje.
+\item \textbf{Zonas críticas esperadas:} hombro de la torre, agujero del pasador y los bordes de las perforaciones del parche más cercanos a la base. Esta última zona conecta con el punto 6 (modificación de la malla de la órtesis).
+\end{itemize}
+
+\end{document}

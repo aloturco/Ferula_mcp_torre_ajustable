@@ -1,0 +1,78 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns,decorations.pathmorphing,decorations.markings,angles,quotes}
+
+
+
+\usepackage{enumitem}
+
+\usepackage{multirow}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={.}}
+
+
+% ---------- estilo (igual al informe anterior) ----------
+\definecolor{udea}{HTML}{0B7A3E}
+\definecolor{tens}{HTML}{2A6FDB}
+\definecolor{fuer}{HTML}{E4572E}
+\definecolor{seg}{HTML}{8A8A8A}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\contentsname}{Contenido}
+\renewcommand{\refname}{Referencias}
+\newcommand{\pend}[1]{\colorbox{yellow!35}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{Pendiente:} #1}}}
+\newcommand{\uv}[1]{\hat{\mathbf{#1}}}
+\newcommand{\vb}[1]{\mathbf{#1}}
+
+% estilos TikZ comunes
+\tikzset{
+  segm/.style={line width=3pt,seg,line cap=round},
+  art/.style={circle,draw=fuer,fill=white,line width=1pt,inner sep=2.2pt},
+  tenso/.style={-{Stealth[length=3mm]},tens,line width=1.2pt},
+  fuerza/.style={-{Stealth[length=3mm]},fuer,line width=1.2pt},
+  reac/.style={-{Stealth[length=2.6mm]},black,line width=.9pt},
+  cuerda/.style={tens,line width=1pt},
+  cota/.style={{Bar[]Stealth[length=2mm]}-{Stealth[length=2mm]Bar[]},line width=.5pt},
+  proy/.style={dashed,black!60,line width=.5pt},
+}
+
+\begin{document}
+\begin{tikzpicture}[scale=1]
+  % suelo (concha + antebrazo)
+  \fill[pattern=north east lines,pattern color=black!40] (-4.5,-0.55) rectangle (0.3,-0.25);
+  \draw[line width=.8pt] (-4.5,-0.25) -- (0.3,-0.25);
+  \node[font=\small,anchor=north] at (-1.2,-0.6) {0: concha + antebrazo (fijo)};
+  % falange
+  \coordinate (O) at (0,0);
+  \coordinate (A) at ({2.6*cos(50)},{2.6*sin(50)});
+  \coordinate (Tip) at ({3.6*cos(50)},{3.6*sin(50)});
+  \draw[segm] (O) -- (Tip);
+  \node[art] at (O) {};
+  \node[font=\small,anchor=north west] at (0.05,-0.05) {MCP (R)};
+  \node[font=\small,anchor=west] at ($(Tip)+(0.1,0)$) {1: falange proximal};
+  % torre y base
+  \draw[fill=black!10] (-4.15,-0.25) rectangle (-3.25,0.15);
+  \draw[fill=seg!35,line width=.6pt] (-3.9,0.15) rectangle (-3.5,2.6);
+  \coordinate (B) at (-3.7,2.6);
+  \node[font=\small,anchor=east,align=right] at (-4.0,1.6) {torre\\(altura discreta)};
+  \node[font=\small,anchor=east,align=right] at (-4.6,-0.1) {base deslizante\\(lateral discreta)};
+  % cuerda
+  \draw[cuerda] (A) -- (B);
+  \node[art,draw=tens] at (A) {}; \node[art,draw=tens] at (B) {};
+  \node[font=\small,anchor=south west] at (A) {$A$};
+  \node[font=\small,anchor=south] at ($(B)+(0,0.08)$) {$B$};
+  \node[font=\small,tens,anchor=south] at (-1.2,3.05) {2: cuerda (eslabón binario)};
+  % angulo theta
+  \draw[proy] (O) -- (3.2,0);
+  \coordinate (X) at (3.2,0);
+  \pic[draw,angle radius=1.0cm,"$\theta$",angle eccentricity=1.3] {angle=X--O--A};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,127 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns,decorations.pathmorphing}
+\definecolor{udea}{HTML}{0B7A3E}
+\definecolor{tens}{HTML}{2A6FDB}
+\definecolor{seg}{HTML}{8A8A8A}
+\tikzset{
+  cota/.style={{Bar[]Stealth[length=1.8mm]}-{Stealth[length=1.8mm]Bar[]},line width=.4pt},
+  flecha/.style={-{Stealth[length=1.8mm]},line width=.4pt},
+  proy/.style={dashed,black!55,line width=.4pt},
+  eje/.style={dash dot,black!60,line width=.4pt},
+}
+\begin{document}
+\begin{tikzpicture}[x=0.42cm,y=0.42cm]
+  % parametros (mm)
+  \def\w{5}        % media profundidad de la torre (10/2)
+  \def\R{10}     % radio del eje del canal
+  \def\a{30}       % semiangulo del arco
+  \def\rc{1.25}    % radio del canal (diametro 2.5)
+  \def\top{5}      % de B al borde superior
+  \def\bot{-15}    % linea de rotura
+  % --- titulo
+  \node[anchor=west,font=\large\bfseries,udea] at (-22,13) {Corte A--A: canal curvo en la punta de la torre};
+  \node[anchor=west,font=\small,black!70] at (-22,11.6) {Plano de corte: eje de la torre + dirección del antebrazo (medidas en mm)};
+
+  % --- seccion de la torre (rayado) con canal vacio
+  \begin{scope}
+    \clip (-\w,\bot) rectangle (\w,\top);
+    \fill[pattern=north east lines,pattern color=black!45] (-\w,\bot) rectangle (\w,\top);
+    % canal: banda entre radios R-rc y R+rc
+    \fill[white,even odd rule] (0,-\R) circle ({\R+\rc}) (0,-\R) circle ({\R-\rc});
+  \end{scope}
+  % recuperar el rayado fuera del anillo (clip doble): se redibuja el material bajo el canal
+  \begin{scope}
+    \clip (-\w,\bot) rectangle (\w,\top);
+    \clip (0,-\R) circle ({\R-\rc});
+    \fill[pattern=north east lines,pattern color=black!45] (-\w,\bot) rectangle (\w,\top);
+  \end{scope}
+  % contorno de la torre con rotura inferior
+  \draw[line width=.9pt] (-\w,\bot) -- (-\w,\top) -- (\w,\top) -- (\w,\bot);
+  \draw[line width=.6pt,decorate,decoration={zigzag,amplitude=2pt,segment length=6pt}] (-\w,\bot) -- (\w,\bot);
+  % bordes del canal
+  \begin{scope}
+    \clip (-\w,\bot) rectangle (\w,\top);
+    \draw[line width=.8pt] (0,-\R) circle ({\R+\rc});
+    \draw[line width=.8pt] (0,-\R) circle ({\R-\rc});
+  \end{scope}
+  % bocas acampanadas (filete R1)
+  \foreach \sx in {-1,1} {
+    \pgfmathsetmacro{\yi}{-\R+sqrt((\R+\rc)^2-\w^2)}
+    \pgfmathsetmacro{\yo}{-\R+sqrt((\R-\rc)^2-\w^2)}
+    \fill[white] (\sx*\w,\yi+0.9) .. controls (\sx*\w-\sx*0.2,\yi+0.1) .. (\sx*\w-\sx*1.0,\yi) -- (\sx*\w,\yi) -- cycle;
+    \draw[line width=.8pt] (\sx*\w,\yi+0.9) .. controls (\sx*\w-\sx*0.2,\yi+0.1) .. (\sx*\w-\sx*1.0,\yi);
+    \fill[white] (\sx*\w,\yo-0.9) .. controls (\sx*\w-\sx*0.2,\yo-0.1) .. (\sx*\w-\sx*1.0,\yo) -- (\sx*\w,\yo) -- cycle;
+    \draw[line width=.8pt] (\sx*\w,\yo-0.9) .. controls (\sx*\w-\sx*0.2,\yo-0.1) .. (\sx*\w-\sx*1.0,\yo);
+  }
+  % eje de la torre y eje del canal
+  \draw[eje] (0,\bot-1) -- (0,\top+1.5);
+  \begin{scope}
+    \clip (-\w-0.01,\bot) rectangle (\w+0.01,\top);
+    \draw[tens,line width=1.1pt] (0,-\R) circle (\R);
+  \end{scope}
+  % cable fuera de la torre
+  \pgfmathsetmacro{\ye}{-\R+sqrt(\R^2-\w^2)}
+  \draw[tens,line width=1.1pt] (\w,\ye) -- ++(-\a:9) node[right,font=\small,align=left] {hacia $A$\\(anillo)};
+  \draw[tens,line width=1.1pt] (-\w,\ye) -- ++({180+\a}:9) node[left,font=\small,align=right] {hacia $C$\\(anclaje)};
+  % punto B
+  \fill[tens] (0,0) circle (3pt);
+  \node[font=\small,tens,anchor=south west] at (0.25,0.15) {$B$};
+
+  % --- cotas
+  % ancho 10
+  \draw[cota] (-\w,\top+2.6) -- (\w,\top+2.6) node[midway,above,font=\small] {10};
+  \draw[proy] (-\w,\top) -- (-\w,\top+3); \draw[proy] (\w,\top) -- (\w,\top+3);
+  % B al borde superior: 5
+  \draw[cota] (\w+2.0,0) -- (\w+2.0,\top) node[midway,right,font=\small] {5 (mín.)};
+  \draw[proy] (0.3,0) -- (\w+2.4,0); \draw[proy] (\w,\top) -- (\w+2.4,\top);
+  % radio del eje del canal
+  \draw[flecha] (0,-\R) -- ({\R*cos(70)},{-\R+\R*sin(70)}) ;
+  \node[font=\small,fill=white,inner sep=1pt] at ({0.55*\R*cos(70)+0.9},{-\R+0.55*\R*sin(70)}) {$R = 10$};
+  \fill (0,-\R) circle (1.6pt);
+  % diametro del canal
+  \draw[flecha] (-2.2,4.2) -- (-0.45,{-\R+\R+\rc}) ;
+  \node[font=\small,anchor=south east,fill=white,inner sep=1pt] at (-2.0,4.1) {canal $\varnothing 2.5$};
+  % filetes
+  \draw[flecha] (-\w-3.5,3.5) -- (-\w+0.25,{-\R+sqrt((\R+\rc)^2-\w^2)+0.55});
+  \node[font=\small,anchor=south east] at (-\w-3.3,3.4) {boca acampanada, filete R1};
+  \draw[flecha] (\w+3.6,-5.5) -- (\w-0.3,{-\R+sqrt((\R-\rc)^2-\w^2)-0.5});
+  \node[font=\small,anchor=north west] at (\w+3.4,-5.4) {filete R1};
+  % angulos de salida
+  \draw[proy] (\w,\ye) -- ++(6,0);
+  \draw[line width=.4pt] ($(\w,\ye)+(4.5,0)$) arc (0:-\a:4.5);
+  \node[font=\small] at ($(\w,\ye)+(5.6,-1.2)$) {$30^\circ$};
+  \draw[proy] (-\w,\ye) -- ++(-6,0);
+  \draw[line width=.4pt] ($(-\w,\ye)+(-4.5,0)$) arc (180:{180+\a}:4.5);
+  \node[font=\small] at ($(-\w,\ye)+(-5.6,-1.2)$) {$30^\circ$};
+  % h hacia el pasador
+  \draw[flecha] (-\w-1.6,0) -- (-\w-1.6,\bot+1);
+  \draw[proy] (-0.3,0) -- (-\w-2.0,0);
+  \node[font=\small,anchor=east,align=right] at (-\w-1.9,\bot+3.5) {$h$ hasta el centro\\del pasador ($P$)};
+  % nota
+  \node[anchor=north west,font=\small,align=left,text width=15.5cm] at (-22,\bot-2.2) {%
+  \textbf{Notas.} El arco une las dos caras de la torre: cuerda $= 2R\sin 30^\circ = 10$, desviación del cable $\beta = 60^\circ$.
+  Radio $R \ge 5\times$ diámetro del hilo. Las bocas acampanadas permiten que el cable entre o salga $\pm 15^\circ$ fuera de la dirección nominal.
+  El punto más alto del eje del canal es $B$. Los $30^\circ$ de salida son de referencia: la dirección real depende de la torre y del ángulo del dedo, y las bocas acampanadas absorben la diferencia. En Fusion: boceto del arco en el plano de corte, \textit{Sweep} con círculo $\varnothing 2.5$ en modo \textit{Cut} y \textit{Fillet} de 1 mm en las bocas.};
+
+  % --- vista frontal con linea de corte
+  \begin{scope}[shift={(24,-4)},x=0.3cm,y=0.3cm]
+    \node[font=\small\bfseries,anchor=south,align=center] at (0,10.5) {Vista frontal\\(mirando desde el anillo)};
+    \draw[fill=seg!30,line width=.7pt] (-5.5,-14) rectangle (5.5,5);
+    \draw[decorate,decoration={zigzag,amplitude=1.5pt,segment length=5pt},line width=.5pt] (-5.5,-14) -- (5.5,-14);
+    \draw[dashed,line width=.5pt] (0,0) circle (2.25);
+    \draw[fill=white,line width=.7pt] (0,0) circle (1.25);
+    \node[font=\scriptsize,tens,anchor=west] at (2.4,0.9) {boca del canal};
+    \draw[line width=.7pt,fill=white] (0,-11) circle (2.1);
+    \node[font=\scriptsize,anchor=west] at (2.3,-11) {pasador $P$};
+    \draw[dash dot,line width=.7pt,udea] (0,-16.5) -- (0,7.5);
+    \draw[-{Stealth[length=2mm]},udea,line width=.8pt] (0,7.5) -- ++(-2.6,0) node[left,font=\small] {A};
+    \draw[-{Stealth[length=2mm]},udea,line width=.8pt] (0,-16.5) -- ++(-2.6,0) node[left,font=\small] {A};
+    \draw[cota] (-5.5,-18.5) -- (5.5,-18.5) node[midway,below,font=\scriptsize] {11 (ancho lateral)};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

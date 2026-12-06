@@ -1,0 +1,70 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns,decorations.pathmorphing,decorations.markings,angles,quotes}
+
+
+
+\usepackage{enumitem}
+
+\usepackage{multirow}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={.}}
+
+
+% ---------- estilo (igual al informe anterior) ----------
+\definecolor{udea}{HTML}{0B7A3E}
+\definecolor{tens}{HTML}{2A6FDB}
+\definecolor{fuer}{HTML}{E4572E}
+\definecolor{seg}{HTML}{8A8A8A}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\contentsname}{Contenido}
+\renewcommand{\refname}{Referencias}
+\newcommand{\pend}[1]{\colorbox{yellow!35}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{Pendiente:} #1}}}
+\newcommand{\uv}[1]{\hat{\mathbf{#1}}}
+\newcommand{\vb}[1]{\mathbf{#1}}
+
+% estilos TikZ comunes
+\tikzset{
+  segm/.style={line width=3pt,seg,line cap=round},
+  art/.style={circle,draw=fuer,fill=white,line width=1pt,inner sep=2.2pt},
+  tenso/.style={-{Stealth[length=3mm]},tens,line width=1.2pt},
+  fuerza/.style={-{Stealth[length=3mm]},fuer,line width=1.2pt},
+  reac/.style={-{Stealth[length=2.6mm]},black,line width=.9pt},
+  cuerda/.style={tens,line width=1pt},
+  cota/.style={{Bar[]Stealth[length=2mm]}-{Stealth[length=2mm]Bar[]},line width=.5pt},
+  proy/.style={dashed,black!60,line width=.5pt},
+}
+
+\begin{document}
+\begin{tikzpicture}[scale=1]
+  % vista frontal: base con 5 agujeros
+  \draw[fill=black!8,line width=.7pt] (-2.6,0) rectangle (2.6,0.9);
+  \foreach \i in {-2,...,2} \draw[fill=white] (\i*0.96,0.45) circle (0.17);
+  \draw[fill=seg!35,line width=.7pt] (0.96-0.42,0.1) rectangle (0.96+0.42,2.6);
+  \draw[fill=fuer!70] (0.96,0.45) circle (0.17);
+  \node[art,draw=tens] at (0.96,2.35) {};
+  \node[font=\small,anchor=west] at (1.5,2.35) {$B$ (salida de la cuerda)};
+  \draw[cota] (-1.92,-0.35) -- (-0.96,-0.35) node[midway,below,font=\small] {7.25 mm};
+  \draw[<->,line width=.8pt,tens] (-2.4,1.35) -- (-0.2,1.35) node[midway,above,font=\small] {ajuste lateral $z_B$};
+  \node[font=\small,anchor=north] at (0,-0.85) {base deslizante (vista frontal)};
+  \draw[fill=white,line width=.7pt] (-4.2,-0.3) -- (4.2,-0.3);
+  \node[font=\small,anchor=west] at (2.7,0.45) {pasador};
+  % juego de torres
+  \begin{scope}[xshift=6.2cm]
+    \foreach \h/\n [count=\k] in {0.7/1,1.2/2,1.7/3,2.2/4} {
+      \draw[fill=seg!35,line width=.6pt] (\k*0.75-0.28,0) rectangle (\k*0.75+0.28,\h);
+      \node[font=\footnotesize] at (\k*0.75,-0.25) {\n};}
+    \draw[<->,line width=.8pt,tens] (3.65,0) -- (3.65,2.2) node[midway,right,font=\small] {$h$};
+    \node[font=\small,anchor=north,align=center] at (1.9,-0.6) {torres intercambiables};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,77 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns,decorations.pathmorphing,decorations.markings,angles,quotes}
+
+
+
+\usepackage{enumitem}
+
+\usepackage{multirow}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={.}}
+
+
+% ---------- estilo (igual al informe anterior) ----------
+\definecolor{udea}{HTML}{0B7A3E}
+\definecolor{tens}{HTML}{2A6FDB}
+\definecolor{fuer}{HTML}{E4572E}
+\definecolor{seg}{HTML}{8A8A8A}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\contentsname}{Contenido}
+\renewcommand{\refname}{Referencias}
+\newcommand{\pend}[1]{\colorbox{yellow!35}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{Pendiente:} #1}}}
+\newcommand{\uv}[1]{\hat{\mathbf{#1}}}
+\newcommand{\vb}[1]{\mathbf{#1}}
+
+% estilos TikZ comunes
+\tikzset{
+  segm/.style={line width=3pt,seg,line cap=round},
+  art/.style={circle,draw=fuer,fill=white,line width=1pt,inner sep=2.2pt},
+  tenso/.style={-{Stealth[length=3mm]},tens,line width=1.2pt},
+  fuerza/.style={-{Stealth[length=3mm]},fuer,line width=1.2pt},
+  reac/.style={-{Stealth[length=2.6mm]},black,line width=.9pt},
+  cuerda/.style={tens,line width=1pt},
+  cota/.style={{Bar[]Stealth[length=2mm]}-{Stealth[length=2mm]Bar[]},line width=.5pt},
+  proy/.style={dashed,black!60,line width=.5pt},
+}
+
+\begin{document}
+\begin{tikzpicture}[scale=1]
+  \def\th{50} \def\s{3.0} \def\rr{0.45}
+  \coordinate (O) at (0,0);
+  \coordinate (E) at ({4.2*cos(\th)},{4.2*sin(\th)});
+  \draw[segm] (O) -- (E);
+  \node[art] at (O) {};
+  \node[font=\small,anchor=north east] at (-0.1,-0.1) {MCP};
+  \coordinate (Sc) at ({\s*cos(\th)},{\s*sin(\th)});
+  \coordinate (A) at ($(Sc)+({-\rr*sin(\th)},{\rr*cos(\th)})$);
+  \node[art,draw=tens] at (A) {}; \node[font=\small,anchor=north east] at (A) {$A$};
+  % tension direction toward B (upper-left)
+  \coordinate (Bdir) at (-0.93,0.37);
+  \draw[tenso] (A) -- ($(A)+2.3*(Bdir)$) node[above,font=\small] {$T\,\uv e_1$};
+  % components
+  \draw[proy,-{Stealth}] (A) -- ($(A)+({-2.3*0.666*sin(\th)},{2.3*0.666*cos(\th)})$) node[above,font=\small,black!70] {$F_{flex}$};
+  \draw[proy,-{Stealth}] (A) -- ($(A)+({-2.3*0.746*cos(\th)},{-2.3*0.746*sin(\th)})$) node[left,font=\small,black!70] {$F_{ax}$};
+  % reactions
+  \draw[reac] (-1.6,0) -- (-0.15,0) node[pos=0,left,font=\small] {$R_x$};
+  \draw[reac] (0,-1.5) -- (0,-0.15) node[pos=0,below,font=\small] {$R_y$};
+  % moment
+  \draw[-{Stealth[length=2.5mm]},fuer,line width=1pt] ({0.8*cos(175)},{0.8*sin(175)}) arc (175:110:0.8);
+  \node[font=\small,fuer,anchor=south east] at (-0.55,0.6) {$M_{tej}$};
+  % axis prolongation and alpha
+  \coordinate (Uf) at ($(A)+({1.1*cos(\th)},{1.1*sin(\th)})$);
+  \draw[proy] (A) -- (Uf);
+  \coordinate (Bp) at ($(A)+(Bdir)$);
+  \pic[draw=tens,angle radius=0.5cm,"$\alpha$",angle eccentricity=1.55,tens] {angle=Uf--A--Bp};
+  \draw[cota] ($(O)+({0.7*sin(\th)},{-0.7*cos(\th)})$) -- ($(Sc)+({0.7*sin(\th)},{-0.7*cos(\th)})$) node[midway,below right,font=\small] {$s$};
+\end{tikzpicture}
+\end{document}

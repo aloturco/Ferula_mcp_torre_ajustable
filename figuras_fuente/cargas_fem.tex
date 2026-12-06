@@ -1,0 +1,41 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage{amsmath}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,patterns,calc,decorations.pathreplacing}
+\definecolor{udea}{HTML}{0B7A3E}\definecolor{fuer}{HTML}{E4572E}\definecolor{tens}{HTML}{2A6FDB}
+\begin{document}
+\begin{tikzpicture}[font=\sffamily\small]
+% valva volar (corte transversal)
+\def\Ri{3.0}\def\Ro{3.3}
+\fill[gray!18,draw=black,line width=.7pt] (200:\Ro) arc (200:340:\Ro) -- (340:\Ri) arc (340:200:\Ri) -- cycle;
+% restriccion fija en cara interna
+\foreach \a in {205,215,...,335}{\draw[udea,line width=.8pt] (\a:\Ri) -- (\a:\Ri-0.28);}
+\draw[udea,line width=1.6pt] (200:\Ri) arc (200:340:\Ri);
+% antebrazo (contorno)
+\draw[dashed,gray] (0,0) circle (2.95);
+\node[gray] at (0,0.3) {antebrazo};
+% base deslizante sobre la valva (abajo = volar)
+\begin{scope}[shift={(0,-3.3)}]
+\fill[gray!35,draw=black,line width=.7pt] (-1.0,-0.65) rectangle (1.0,0);
+% torre
+\fill[gray!55,draw=black,line width=.7pt] (-0.28,-0.55) rectangle (0.28,-3.6);
+% pasador
+\fill[white,draw=black] (0,-0.38) circle (0.12);
+\node[right,align=left] at (1.15,-0.33) {base + pasador\\(contactos \textit{Fijado})};
+% punta y fuerza
+\fill[tens] (0,-3.45) circle (0.07);
+\draw[-{Stealth[length=3.5mm]},fuer,line width=1.6pt] (0,-3.45) -- ++(-1.5,-1.0) node[left,align=right,text=fuer]{$\mathbf{F}_B = (F_x,\,F_y,\,F_z)$\\punta de la torre};
+\node[right] at (0.35,-2.0) {torre (altura $h$)};
+\end{scope}
+% etiquetas restriccion
+\draw[udea,-{Stealth}] (2.9,-0.4) -- (305:\Ri-0.15);
+\node[udea,right,align=left] at (2.9,-0.4) {Restricción \textit{Fijo}\\cara interna de la valva};
+\node[align=left] at (-3.8,-1.7) {valva volar\\(PETG)};
+\draw (-3.2,-2.0) -- (230:\Ro);
+% leyenda casos
+\node[draw=gray,rounded corners,align=left,anchor=north west,fill=white] at (3.0,-4.6) {%
+\textbf{Casos de carga}\\
+A: $T = 1{,}96$ N, cuerda por el canal\\
+B: $T = 10$ N, cuerda por el canal\\
+C: $T = 10$ N, cuerda amarrada};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,98 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\definecolor{udea}{HTML}{0B7A3E}
+\definecolor{tens}{HTML}{2A6FDB}
+\definecolor{fuer}{HTML}{E4572E}
+\definecolor{seg}{HTML}{8A8A8A}
+\tikzset{
+  segm/.style={line width=3pt,seg,line cap=round},
+  art/.style={circle,draw=fuer,fill=white,line width=1pt,inner sep=1.8pt},
+  cuerda/.style={tens,line width=1pt},
+  cota/.style={{Bar[]Stealth[length=1.6mm]}-{Stealth[length=1.6mm]Bar[]},line width=.4pt},
+  proy/.style={dashed,black!55,line width=.4pt},
+}
+% parametros (mm)
+\def\s{30} \def\r{10} \def\d{75} \def\yP{29.4} \def\Lpp{49}
+\newcommand{\panel}[4]{% #1 numero, #2 h, #3 theta, #4 rango
+\begin{scope}[x=0.055cm,y=0.055cm]
+  \pgfmathsetmacro{\H}{\yP+#2}
+  \pgfmathsetmacro{\Ax}{\s*cos(#3)-\r*sin(#3)}
+  \pgfmathsetmacro{\Ay}{\s*sin(#3)+\r*cos(#3)}
+  \pgfmathsetmacro{\Ex}{\Lpp*cos(#3)} \pgfmathsetmacro{\Ey}{\Lpp*sin(#3)}
+  % mano + ferula
+  \fill[udea!8] (-120,-12) rectangle (-4,12);
+  \draw[udea!60,line width=.6pt] (-120,12) -- (-4,12);
+  \fill[black!75] (-120,12) rectangle (-12,15);
+  \node[font=\scriptsize,udea!70!black,anchor=west] at (-118,0) {antebrazo / palma};
+  % base
+  \draw[fill=black!12,line width=.5pt] (-\d-11,15) rectangle (-\d+11,34);
+  % torre
+  \draw[fill=seg!35,line width=.6pt] (-\d-5,20) rectangle (-\d+5,\H+5);
+  \draw[fill=white,line width=.4pt] (-\d,\yP) circle (2.1);
+  \node[art,draw=tens] (B) at (-\d,\H) {};
+  % falange
+  \draw[segm] (0,0) -- (\Ex,\Ey);
+  \node[art] at (0,0) {};
+  \coordinate (A) at (\Ax,\Ay);
+  \draw[tens,line width=1pt] ({\s*cos(#3)},{\s*sin(#3)}) -- (A);
+  \draw[cuerda] (A) -- (-\d,\H);
+  \node[circle,draw=tens,fill=white,line width=1pt,inner sep=1.6pt] at (A) {};
+  % angulo recto
+  \pgfmathsetmacro{\ux}{cos(#3)} \pgfmathsetmacro{\uy}{sin(#3)}
+  \pgfmathsetmacro{\nx}{-sin(#3)} \pgfmathsetmacro{\ny}{cos(#3)}
+  \draw[tens,line width=.5pt] ($(A)+(4*\ux,4*\uy)$) -- ($(A)+(4*\ux+4*\nx,4*\uy+4*\ny)$) -- ($(A)+(4*\nx,4*\ny)$);
+  % theta
+  \draw[proy] (0,0) -- (30,0);
+  \draw[line width=.4pt] (14,0) arc (0:#3:14);
+  \node[font=\scriptsize] at ({20*cos(#3/2)},{20*sin(#3/2)}) {$#3^\circ$};
+  % cota h
+  \draw[cota] (-\d-17,\yP) -- (-\d-17,\H) node[midway,left,font=\scriptsize] {$h=#2$};
+  \draw[proy] (-\d-17,\yP) -- (-\d-2,\yP); \draw[proy] (-\d-17,\H) -- (-\d-3,\H);
+  % titulo
+  \node[font=\small\bfseries,anchor=west] at (-120,112) {Torre #1};
+  \node[font=\scriptsize,anchor=west,black!70] at (-120,103) {90$^\circ$ a $\theta=#3^\circ$ \;|\; cubre #4};
+  \path (60,0) -- (60,115);
+\end{scope}}
+
+\begin{document}
+\begin{tikzpicture}
+  \node[anchor=north west,font=\large\bfseries,udea] at (0,1.2) {a) Alineación del cable a 90$^\circ$ con cada torre (vista lateral)};
+  \begin{scope}[shift={(6.8,-6.6)}] \panel{4}{60}{55}{46--64$^\circ$} \end{scope}
+  \begin{scope}[shift={(17.0,-6.6)}] \panel{3}{39}{65}{56--73$^\circ$} \end{scope}
+  \begin{scope}[shift={(6.8,-14.4)}] \panel{2}{22}{75}{66--83$^\circ$} \end{scope}
+  \begin{scope}[shift={(17.0,-14.4)}] \panel{1}{11}{82}{73--90$^\circ$} \end{scope}
+
+  % ---------- b) juego de torres ----------
+  \node[anchor=north west,font=\large\bfseries,udea] at (0,-16.2) {b) Juego de torres (medidas en mm, desde el centro del pasador)};
+  \begin{scope}[shift={(2.0,-24.0)},x=0.09cm,y=0.09cm]
+    \draw[line width=.5pt] (-10,0) -- (205,0);
+    \node[font=\scriptsize,anchor=south west] at (14,0.5) {borde superior de la base};
+    \foreach \n/\h/\xo in {4/60/0, 3/39/55, 2/22/110, 1/11/165} {
+      \begin{scope}[shift={(\xo,0)}]
+        % torre: lengüeta bajo el pasador (8 mm) + cuerpo
+        \draw[fill=seg!35,line width=.6pt] (-5,-12) rectangle (5,\h+5);
+        \draw[pattern=north east lines,pattern color=black!35,draw=none] (-5,-12) rectangle (5,0);
+        \draw[fill=white,line width=.5pt] (0,-4) circle (2.1);
+        \node[circle,draw=tens,fill=white,line width=1pt,inner sep=1.4pt] at (0,\h-4) {};
+        % cotas
+        \draw[cota] (9,-4) -- (9,\h-4) node[pos=1,right,font=\scriptsize,yshift=-4pt] {$h=\h$};
+        \draw[proy] (2.5,-4) -- (9,-4); \draw[proy] (2,\h-4) -- (9,\h-4);
+        \draw[cota] (-9,\h-4) -- (-9,\h+5) node[midway,left,font=\scriptsize] {5};
+        \draw[proy] (-9,\h+5) -- (-5,\h+5); \draw[proy] (-9,\h-4) -- (-2,\h-4);
+        \node[font=\small\bfseries] at (0,-17) {\n};
+      \end{scope}}
+    % leyenda
+    \begin{scope}[shift={(130,58)}]
+      \draw[fill=white,line width=.5pt] (0,0) circle (2.1); \node[font=\scriptsize,anchor=west] at (4,0) {pasador $\varnothing 4.15$ (punto $P$)};
+      \node[circle,draw=tens,fill=white,line width=1pt,inner sep=1.4pt] at (0,-8) {}; \node[font=\scriptsize,anchor=west] at (4,-8) {canal del cable $\varnothing 2.5$ (punto $B$)};
+      \fill[pattern=north east lines,pattern color=black!35] (-2,-18) rectangle (2,-14); \node[font=\scriptsize,anchor=west] at (4,-16) {parte que entra en la base};
+      \node[font=\scriptsize,anchor=west,align=left] at (-2,-28) {Sección de la torre: $11 \times 10$\\Canal curvo $R=10$, bocas con filete R1\\(ver corte A--A)};
+    \end{scope}
+  \end{scope}
+\end{tikzpicture}
+\end{document}

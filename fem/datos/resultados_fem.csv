@@ -1,0 +1,17 @@
+modelo,torre,altura_mm,agujero,caso,tolerancia_pct,sigma_max_MPa,delta_max_mm,FS_min,pasos,cambio_ultimo_paso_pct,convergio,nota
+T1_P1,T1,18.1,1,B,10,3.08,0.018,14.99,4,8.2,si,
+T1_P1,T1,18.1,1,B,20,3.08,0.018,14.99,4,8.2,si,
+T1_P1,T1,18.1,1,C,10,13.10,0.040,3.53,6,28.8,no,singularidad pasador-torre
+T1_P1,T1,18.1,1,C,20,5.30,0.042,8.72,2,17.7,si,
+T1_P5,T1,18.1,5,B,10,7.79,0.065,5.93,3,9.9,si,
+T1_P5,T1,18.1,5,B,20,7.79,0.065,5.93,3,9.9,si,
+T1_P5,T1,18.1,5,C,10,8.15,0.039,5.67,5,3.4,si,
+T1_P5,T1,18.1,5,C,20,6.26,0.039,7.38,,,si,cambio menor que 20 %
+T4_P1,T4,61.5,1,B,10,10.46,0.244,4.42,3,3.9,si,
+T4_P1,T4,61.5,1,B,20,10.46,0.244,4.42,3,3.9,si,
+T4_P1,T4,61.5,1,C,10,34.71,0.453,1.33,6,16.8,no,singularidad pasador-torre
+T4_P1,T4,61.5,1,C,20,16.40,0.471,2.82,2,,si,cambio menor que 20 %
+T4_P5,T4,61.5,5,B,10,28.13,0.602,1.64,6,0,si,
+T4_P5,T4,61.5,5,B,20,21.37,0.616,2.16,3,12.8,si,se detuvo antes que B-10
+T4_P5,T4,61.5,5,C,10,21.53,0.423,2.15,6,30.7,no,singularidad pasador-torre
+T4_P5,T4,61.5,5,C,20,28.13,0.424,1.64,5,15.5,si,
