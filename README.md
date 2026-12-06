@@ -1,7 +1,7 @@
 # Férula estática progresiva de flexión MCP con torre ajustable
 
 Trabajo final de **Biomecánica Computacional** — Programa de Bioingeniería, Facultad de Ingeniería,
-Universidad de Antioquia (semestre 2025-2).
+Universidad de Antioquia (semestre 2026-2).
 
 **Autores:** Alejandro Loturco Acevedo · Ruben Dario Caro Lopez
 **Profesora:** Juliana Uribe Pérez
