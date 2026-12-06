@@ -1,7 +1,7 @@
 # Férula estática progresiva de flexión MCP con torre ajustable
 
 Trabajo final de **Biomecánica Computacional** — Programa de Bioingeniería, Facultad de Ingeniería,
-Universidad de Antioquia (semestre 2026-2).
+Universidad de Antioquia (semestre 2025-2).
 
 **Autores:** Alejandro Loturco Acevedo · Ruben Dario Caro Lopez
 **Profesora:** Juliana Uribe Pérez
@@ -13,7 +13,7 @@ para mantener la tracción a 90° a medida que el dedo gana flexión.
 
 El mecanismo de torre ajustable se inspira en una publicación de Zachary Schluger (Splintech) en LinkedIn.
 
-![Modelo CAD](informe/figuras/cad_ensamble.png)
+![Férula sobre la mano izquierda, con la torre, la base deslizante y el anillo en el dedo anular](informe/figuras/render_ferula_mano.png)
 
 ## Contenido del repositorio
 
